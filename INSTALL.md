@@ -8,7 +8,7 @@
 3. Включите бесплатный SSL (Let's Encrypt) для домена.
 
 ## 2. Загрузка файлов
-1. Распакуйте `ironlink-site.zip` в папку домена (например `~/ironlink.com.ua/`) через файловый менеджер или SSH.
+1. Загрузите и распакуйте **все четыре архива** `ironlink-1-site.zip`, `ironlink-2-vendor-a.zip`, `ironlink-3-vendor-b.zip`, `ironlink-4-vendor-c.zip` в одну и ту же папку домена (например `~/ironlink.com.ua/`). Архивы дополняют друг друга, папка `vendor` собирается из трёх частей.
 2. **Корень сайта** в панели укажите на папку `public` (например `~/ironlink.com.ua/public`).
    Если панель этого не позволяет — переименуйте `.htaccess.root` в `.htaccess`.
 3. Скопируйте `.env.production.example` в `.env` и впишите данные базы, домен и почту.
