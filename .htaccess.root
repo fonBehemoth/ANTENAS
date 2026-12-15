@@ -1,0 +1,9 @@
+# Используйте этот файл, ТОЛЬКО если в панели хостинга нельзя указать папку public как корень сайта.
+# Переименуйте в .htaccess и положите в корень сайта (рядом с artisan).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\OptionGroup;
+use App\Models\Product;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Каталог для витрины и пересчёт цены на сервере.
+ * Цена из браузера никогда не принимается: считаем заново по базе.
+ */
+class Catalog
+{
+    public function products(): array
+    {
+        return Product::where('is_active', true)->orderBy('sort')->get()->map(fn (Product $p) => [
+            'id' => $p->id,
+            'slug' => $p->slug,
+            'name' => $p->name,
+            'type' => $p->type,
+            'img' => $p->image ? Storage::disk('public')->url($p->image) : null,
+            'gallery' => collect($p->gallery ?? [])->map(fn ($g) => Storage::disk('public')->url($g))->values()->all(),
+            'el' => $p->elements,
+            'g' => $p->gain,
+            'b' => $p->beam,
+            'd' => $p->description,
+            'p' => $p->base_price,
+            'f' => array_values(array_map('intval', $p->frequencies ?? [])),
+        ])->all();
+    }
+
+    public function options(): array
+    {
+        return OptionGroup::with(['values' => fn ($q) => $q->where('is_active', true)])->orderBy('sort')->get()
+            ->map(fn (OptionGroup $g) => [
+                'k' => $g->key,
+                't' => $g->title,
+                'v' => $g->values->map(fn ($v) => [
+                    'c' => $v->code,
+                    'l' => $v->label,
+                    'd' => $v->price_delta,
+                    'x' => array_values($v->excludes ?? []),
+                    'def' => $v->is_default,
+                ])->values()->all(),
+            ])->filter(fn ($g) => count($g['v']))->values()->all();
+    }
+
+    /**
+     * Проверяет одну позицию корзины и возвращает её с ценой и артикулом из базы.
+     *
+     * @param  array{product:int, freq:int, opts:array<string,string>, qty:int}  $item
+     */
+    public function price(array $item): array
+    {
+        $product = Product::where('is_active', true)->find($item['product'] ?? 0);
+        if (! $product || ! in_array((int) ($item['freq'] ?? 0), array_map('intval', $product->frequencies ?? []), true)) {
+            throw ValidationException::withMessages(['items' => 'Товар или частота больше недоступны. Обновите страницу.']);
+        }
+
+        $price = $product->base_price;
+        $codes = [];
+        $labels = [];
+        foreach (OptionGroup::with(['values' => fn ($q) => $q->where('is_active', true)])->orderBy('sort')->get() as $group) {
+            if ($group->values->isEmpty()) {
+                continue;
+            }
+            $value = $group->values->firstWhere('code', $item['opts'][$group->key] ?? null);
+            if (! $value) {
+                throw ValidationException::withMessages(['items' => "Не выбран параметр «{$group->title}»."]);
+            }
+            $price += $value->price_delta;
+            $codes[] = $value->code;
+            $labels[] = "{$group->title}: {$value->label}";
+            $excluded[$value->code] = $value->excludes ?? [];
+        }
+        foreach ($excluded ?? [] as $code => $ex) {
+            if (array_intersect($ex, $codes)) {
+                throw ValidationException::withMessages(['items' => 'Выбрано несовместимое сочетание параметров.']);
+            }
+        }
+
+        $freq = (int) $item['freq'];
+
+        return [
+            'product_id' => $product->id,
+            'name' => "{$product->name}, {$freq} МГц",
+            'sku' => strtoupper('IL-'.$product->slug.'-'.$freq.($codes ? '-'.implode('-', $codes) : '')),
+            'options' => $labels,
+            'qty' => max(1, min(50, (int) ($item['qty'] ?? 1))),
+            'price' => max(0, $price),
+        ];
+    }
+}
