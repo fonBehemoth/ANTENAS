@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('IronLink · Админка')
             ->colors([
-                'primary' => Color::hex('#d9481c'),
+                'primary' => Color::hex('#334E68'),
             ])
             // Обязательная 2FA: без кода из приложения (Google Authenticator и т. п.) в админку не войти.
             ->multiFactorAuthentication([

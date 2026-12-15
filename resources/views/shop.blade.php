@@ -12,11 +12,11 @@
 <a class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none" href="#config">{{ $s['hero_button'] }}</a>
 <div class="facts">@foreach($s['facts'] ?? [] as $f)<div><b>{{ $f['value'] }}</b>{{ $f['label'] }}</div>@endforeach</div></div>
 <svg viewBox="0 0 600 300" role="img" aria-label="Чертёж антенны Яги с диаграммой направленности">
-<path class="beam" d="M330 150 L600 40 Q640 150 600 260 Z" fill="#d9481c" opacity=".18"/>
+<path class="beam" d="M330 150 L600 40 Q640 150 600 260 Z" fill="#D98F3B" opacity=".18"/>
 <rect x="40" y="146" width="460" height="8" rx="3" fill="currentColor"/>
 <g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="70" y1="40" x2="70" y2="260"/><line x1="190" y1="72" x2="190" y2="228"/><line x1="250" y1="78" x2="250" y2="222"/><line x1="310" y1="84" x2="310" y2="216"/><line x1="370" y1="88" x2="370" y2="212"/><line x1="430" y1="92" x2="430" y2="208"/><line x1="490" y1="95" x2="490" y2="205"/></g>
-<line x1="130" y1="60" x2="130" y2="240" stroke="#d9481c" stroke-width="6" stroke-linecap="round"/>
-<g font-family="Inter" font-size="13" fill="currentColor"><text x="40" y="285">рефлектор</text><text x="104" y="35" fill="#d9481c">вибратор</text><text x="330" y="285">директоры</text><text x="520" y="155">луч</text></g></svg></div>
+<line x1="130" y1="60" x2="130" y2="240" stroke="#D98F3B" stroke-width="6" stroke-linecap="round"/>
+<g font-family="Inter" font-size="13" fill="currentColor"><text x="40" y="285">рефлектор</text><text x="104" y="35">вибратор</text><text x="330" y="285">директоры</text><text x="520" y="155">луч</text></g></svg></div>
 
 <section id="catalog" class="band"><div class="w"><h2>{{ $s['catalog_title'] }}</h2>
 <div class="filters" id="flt"></div><div class="grid" id="list"></div>
