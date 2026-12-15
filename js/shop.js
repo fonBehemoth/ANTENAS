@@ -1,0 +1,75 @@
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('uk-UA').replace(/ /g,' ')+' грн';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cart=load('il-cart',[]),favs=load('il-favs',[]);
+function badges(){const c=cart.reduce((s,i)=>s+i.qty,0);$('#cartN').textContent=c||'';$('#cartN').dataset.n=c;$('#favN').textContent=favs.length||'';$('#favN').dataset.n=favs.length;
+ $$('[data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)))}
+let tt;function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;e.preventDefault();const s=b.dataset.fav;favs=favs.includes(s)?favs.filter(x=>x!==s):[...favs,s];save('il-favs',favs);badges();if(window.FAVPAGE)window.renderFavs()});
+$('#mf')?.addEventListener('click',()=>$('#filters').classList.toggle('open'));
+
+/* ---------- сторінка товару ---------- */
+const P=window.PRODUCT,O=window.OPTIONS||[];
+if(P){
+ const st={f:P.freqs.includes(+new URLSearchParams(location.search).get('f'))?+new URLSearchParams(location.search).get('f'):P.freqs[0],o:{},q:1};
+ const qs=new URLSearchParams(location.search);
+ for(const g of O){const want=qs.get(g.k);st.o[g.k]=(g.v.find(v=>v.c===want)||g.v.find(v=>v.def)||g.v[0]).c}
+ const blocked=()=>{const sel=Object.values(st.o),x=new Set();for(const g of O)for(const v of g.v)if(sel.includes(v.c))(v.x||[]).forEach(c=>x.add(c));return x};
+ const grp=(t,name,vals,cur)=>`<fieldset><legend>${esc(t)}</legend><div class="opts">${vals.map(([v,l,d,dis])=>`<label><input type="radio" name="${esc(name)}" value="${esc(v)}" ${String(v)===String(cur)?'checked':''} ${dis?'disabled':''}><span>${esc(l)}${d?`<small>${d>0?'+':''}${esc(d)} грн</small>`:''}</span></label>`).join('')}</div></fieldset>`;
+ function draw(){
+  for(let i=0;i<2;i++){const x=blocked();for(const g of O)if(x.has(st.o[g.k])){const a=g.v.find(v=>!x.has(v.c));if(a)st.o[g.k]=a.c}}
+  const x=blocked();
+  $('#opts').innerHTML=(P.freqs.length>1?grp('Частота, МГц','__f',P.freqs.map(f=>[f,f,0]),st.f):'')+O.map(g=>grp(g.t,g.k,g.v.map(v=>[v.c,v.l,v.d,x.has(v.c)]),st.o[g.k])).join('');
+  const vals=O.map(g=>g.v.find(v=>v.c===st.o[g.k]));
+  st.price=P.price+vals.reduce((s,v)=>s+(v?.d||0),0);
+  st.sku=('IL-'+P.slug+'-'+st.f+(vals.length?'-'+vals.map(v=>v.c).join('-'):'')).toUpperCase();
+  st.label=vals.map((v,i)=>`${O[i].t}: ${v.l}`).join(', ');
+  $('#price').textContent=fmt(st.price*st.q);$('#sku').textContent=st.sku;$('#qv').textContent=st.q;
+  const u=new URLSearchParams({f:st.f,...st.o});try{history.replaceState(null,'','?'+u+location.hash)}catch(e){}}
+ $('#opts').addEventListener('change',e=>{const n=e.target.name;if(n==='__f')st.f=+e.target.value;else st.o[n]=e.target.value;draw()});
+ $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);draw()};$('#qp').onclick=()=>{st.q=Math.min(50,st.q+1);draw()};
+ $('#buy').onclick=()=>{const same=cart.find(c=>c.sku===st.sku);if(same)same.qty=Math.min(50,same.qty+st.q);else cart.push({product:P.id,slug:P.slug,freq:st.f,opts:{...st.o},qty:st.q,name:`${P.name}, ${st.f} МГц`,opt:st.label,sku:st.sku,price:st.price,img:P.img});save('il-cart',cart);badges();toast('Додано в кошик: '+P.name)};
+ $$('.thumbs button').forEach(b=>b.onclick=()=>{$('#gmain').src=b.dataset.src;$$('.thumbs button').forEach(x=>x.setAttribute('aria-current',x===b))});
+ const tab=t=>{$$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tabpanel').forEach(p=>p.hidden=p.dataset.p!==t)};
+ $$('.tabbar button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+ $$('[data-tab=reviews]').forEach(a=>a.addEventListener('click',()=>tab('rev')));
+ if(location.hash==='#reviews')tab('rev');
+ draw();
+}
+
+/* ---------- кошик ---------- */
+const C=window.CATALOG;
+if(C&&$('#items')){
+ const known=new Set(C.map(p=>p.id));
+ function rc(){
+  cart=cart.filter(c=>known.has(c.product));save('il-cart',cart);badges();
+  if(!cart.length){$('#items').innerHTML=`<div class="empty"><h3>Кошик порожній</h3><p>Оберіть антену в каталозі.</p><a class="btn" href="antenny.html">До каталогу</a></div>`;$('#ord').hidden=true;return}
+  $('#ord').hidden=false;
+  $('#items').innerHTML=cart.map((c,i)=>`<div class="ci">${c.img?`<img src="${esc(c.img)}" alt="">`:'<span></span>'}<div><a class="nm" href="antenny-${esc(c.slug)}.html">${esc(c.name)}</a><div class="op">${esc(c.opt||'')}</div><div class="op">Арт. ${esc(c.sku)}</div></div><div class="rt"><b>${fmt(c.price*c.qty)}</b><div class="qty"><button type="button" data-q="${i}" data-d="-1" aria-label="Менше">−</button><output>${c.qty}</output><button type="button" data-q="${i}" data-d="1" aria-label="Більше">+</button></div><button class="rm" type="button" data-rm="${i}">Видалити</button></div></div>`).join('');
+  $('#sum').textContent=fmt(cart.reduce((s,c)=>s+c.price*c.qty,0))}
+ $('#items').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),r=e.target.closest('[data-rm]');if(q){const c=cart[+q.dataset.q];c.qty=Math.max(1,Math.min(50,c.qty+ +q.dataset.d))}else if(r)cart.splice(+r.dataset.rm,1);else return;save('il-cart',cart);rc()});
+ $('#ord').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));
+  for(const k of['name','phone','city','delivery_point'])if(!String(body[k]||'').trim()){$('#err').textContent='Заповніть ім’я, телефон, місто та відділення.';return}
+  body.items=cart.map(({product,freq,opts,qty})=>({product,freq,opts,qty}));$('#send').disabled=true;$('#err').textContent='';
+  try{const r={ok:true,status:200,json:async()=>({number:'DEMO',message:'Демо-версія: замовлення не надіслано.'})};const j=await r.json().catch(()=>({}));
+   if(r.ok){cart=[];save('il-cart',cart);badges();$('#cartg').hidden=true;$('#done').hidden=false;$('#doneT').textContent=`${j.message||''} Номер замовлення: ${j.number||''}`;scrollTo(0,0)}
+   else if(r.status===429)$('#err').textContent='Забагато спроб. Зачекайте хвилину.';
+   else if(r.status===419)$('#err').textContent='Сторінка застаріла. Оновіть її та спробуйте ще раз.';
+   else $('#err').textContent=Object.values(j.errors||{}).flat()[0]||'Не вдалося надіслати замовлення.'}
+  catch(_){$('#err').textContent='Немає зв’язку. Спробуйте ще раз.'}
+  $('#send').disabled=false});
+ rc();
+}
+
+/* ---------- обране ---------- */
+if(C&&$('#favs')){
+ window.FAVPAGE=true;
+ window.renderFavs=function(){const list=C.filter(p=>favs.includes(p.slug));$('#favEmpty').hidden=!!list.length;
+  $('#favs').innerHTML=list.map(p=>`<article class="pc"><button class="fav" type="button" data-fav="${esc(p.slug)}" aria-pressed="true" aria-label="Прибрати з обраного"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><a class="ph" href="antenny-${esc(p.slug)}.html">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:''}</a><div class="bd"><h3><a href="antenny-${esc(p.slug)}.html">${esc(p.name)}</a></h3><div class="buy"><div class="price"><small>від</small>${fmt(p.p)}</div><a class="btn" href="antenny-${esc(p.slug)}.html">Обрати</a></div></div></article>`).join('')};
+ var renderFavs=window.renderFavs;renderFavs();
+}
+badges();
+}
