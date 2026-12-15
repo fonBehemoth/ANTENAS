@@ -15,26 +15,26 @@ class OptionGroupForm
     {
         return $schema->components([
             Section::make()->columns(3)->components([
-                TextInput::make('title')->label('Название на сайте')->required()->maxLength(80),
-                TextInput::make('key')->label('Ключ (латиницей)')->required()->alphaDash()->maxLength(40)->unique(ignoreRecord: true),
+                TextInput::make('title')->label('Назва на сайті')->required()->maxLength(80),
+                TextInput::make('key')->label('Ключ (латиницею)')->required()->alphaDash()->maxLength(40)->unique(ignoreRecord: true),
                 TextInput::make('sort')->label('Порядок')->numeric()->default(0),
             ]),
-            Repeater::make('values')->label('Варианты')
+            Repeater::make('values')->label('Варіанти')
                 ->relationship()
                 ->orderColumn('sort')
                 ->columns(4)
                 ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
                 ->collapsible()
                 ->schema([
-                    TextInput::make('label')->label('Название')->required()->maxLength(80),
-                    TextInput::make('code')->label('Код для артикула')->required()->alphaDash()->maxLength(20),
+                    TextInput::make('label')->label('Назва')->required()->maxLength(80),
+                    TextInput::make('code')->label('Код для артикулу')->required()->alphaDash()->maxLength(20),
                     TextInput::make('price_delta')->label('Доплата, грн')->numeric()->default(0),
-                    Toggle::make('is_default')->label('По умолчанию')->inline(false),
-                    TagsInput::make('excludes')->label('Несовместим с кодами')
-                        ->placeholder('например RPS')
-                        ->helperText('Коды вариантов из других групп, которые нельзя выбрать вместе с этим.')
+                    Toggle::make('is_default')->label('За замовчуванням')->inline(false),
+                    TagsInput::make('excludes')->label('Несумісний з кодами')
+                        ->placeholder('наприклад RPS')
+                        ->helperText('Коди варіантів з інших груп, які не можна обрати разом із цим.')
                         ->columnSpan(3),
-                    Toggle::make('is_active')->label('Доступен')->default(true)->inline(false),
+                    Toggle::make('is_active')->label('Доступний')->default(true)->inline(false),
                 ])
                 ->columnSpanFull(),
         ]);

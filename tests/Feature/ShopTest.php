@@ -32,7 +32,7 @@ class ShopTest extends TestCase
 
     public function test_home_page_shows_catalog_and_security_headers(): void
     {
-        $this->get('/')->assertOk()->assertSee('Связь, которая держится')
+        $this->get('/')->assertOk()->assertSee('Зв’язок, що тримається')
             ->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
@@ -63,6 +63,28 @@ class ShopTest extends TestCase
             $this->order([$this->item()])->assertOk();
         }
         $this->order([$this->item()])->assertStatus(429);
+    }
+
+    public function test_all_storefront_pages_render(): void
+    {
+        foreach (['/antenny', '/antenny?type[]=yagi&sort=cheap&view=list&freq=2400', '/antenny/yagi-9-latun', '/koshyk', '/obrane', '/blog', '/blog/sma-chy-rp-sma', '/pro-nas', '/poshuk?q=Яґі'] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->get('/neisnuyucha')->assertNotFound();
+    }
+
+    public function test_review_is_hidden_until_approved(): void
+    {
+        $this->post('/antenny/yagi-9-latun/vidguk', ['name' => 'Олег', 'rating' => 5, 'text' => 'Чудова антена, тримає зв’язок.'])->assertRedirect();
+        $this->get('/antenny/yagi-9-latun')->assertDontSee('Чудова антена');
+        \App\Models\Review::first()->update(['is_approved' => true]);
+        $this->get('/antenny/yagi-9-latun')->assertSee('Чудова антена');
+    }
+
+    public function test_markdown_in_pages_strips_html(): void
+    {
+        \App\Models\Page::where('slug', 'pro-nas')->update(['body' => "Текст <script>alert(1)</script> [x](javascript:alert(1))"]);
+        $this->get('/pro-nas')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('javascript:alert', false);
     }
 
     public function test_admin_requires_login_and_2fa_setup(): void

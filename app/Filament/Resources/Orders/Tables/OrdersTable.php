@@ -21,9 +21,9 @@ class OrdersTable
             ->columns([
                 TextColumn::make('number')->label('№')->searchable()
                     ->description(fn (Order $r) => $r->name.' · '.$r->total.' грн · '.$r->created_at->timezone('Europe/Kyiv')->format('d.m H:i')),
-                TextColumn::make('name')->label('Покупатель')->searchable(['name', 'phone'])
+                TextColumn::make('name')->label('Покупець')->searchable(['name', 'phone'])
                     ->description(fn (Order $r) => $r->phone)->visibleFrom('md'),
-                TextColumn::make('total')->label('Сумма')->suffix(' грн')->visibleFrom('md'),
+                TextColumn::make('total')->label('Сума')->suffix(' грн')->visibleFrom('md'),
                 SelectColumn::make('status')->label('Статус')->options(Order::STATUSES)->selectablePlaceholder(false),
             ])
             ->filters([
@@ -31,9 +31,9 @@ class OrdersTable
                     ->default(['new', 'confirmed', 'paid']),
             ])
             ->recordActions([
-                Action::make('call')->label('Позвонить')->icon(Heroicon::OutlinedPhone)->iconButton()
+                Action::make('call')->label('Подзвонити')->icon(Heroicon::OutlinedPhone)->iconButton()
                     ->url(fn (Order $r) => 'tel:'.preg_replace('/[^0-9+]/', '', $r->phone)),
-                EditAction::make()->label('Открыть'),
+                EditAction::make()->label('Відкрити'),
             ])
             ->recordUrl(fn (Order $r) => \App\Filament\Resources\Orders\OrderResource::getUrl('edit', ['record' => $r]));
     }

@@ -20,9 +20,9 @@ class ProductResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
 
-    protected static ?string $modelLabel = 'антенна';
+    protected static ?string $modelLabel = 'антена';
 
-    protected static ?string $pluralModelLabel = 'Антенны';
+    protected static ?string $pluralModelLabel = 'Антени';
 
     protected static ?int $navigationSort = 2;
 

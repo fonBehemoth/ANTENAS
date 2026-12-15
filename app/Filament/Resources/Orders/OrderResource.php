@@ -19,9 +19,9 @@ class OrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
-    protected static ?string $modelLabel = 'заказ';
+    protected static ?string $modelLabel = 'замовлення';
 
-    protected static ?string $pluralModelLabel = 'Заказы';
+    protected static ?string $pluralModelLabel = 'Замовлення';
 
     protected static ?int $navigationSort = 1;
 

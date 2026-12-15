@@ -19,10 +19,10 @@ class ProductsTable
             ->reorderable('sort')
             ->columns([
                 ImageColumn::make('image')->label('')->disk('public')->imageHeight(56),
-                TextColumn::make('name')->label('Название')->searchable(),
+                TextColumn::make('name')->label('Назва')->searchable(),
                 TextColumn::make('type')->label('Тип')->formatStateUsing(fn ($state) => Product::TYPES[$state] ?? $state)->visibleFrom('md'),
-                TextColumn::make('base_price')->label('Цена')->suffix(' грн')->sortable(),
-                ToggleColumn::make('is_active')->label('На сайте'),
+                TextColumn::make('base_price')->label('Ціна')->suffix(' грн')->sortable(),
+                ToggleColumn::make('is_active')->label('На сайті'),
             ])
             ->recordActions([
                 EditAction::make(),

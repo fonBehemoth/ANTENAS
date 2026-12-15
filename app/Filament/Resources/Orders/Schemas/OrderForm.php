@@ -15,29 +15,29 @@ class OrderForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Обработка')->columns(2)->components([
+            Section::make('Обробка')->columns(2)->components([
                 Select::make('status')->label('Статус')->options(Order::STATUSES)->required()->native(),
                 Select::make('payment_status')->label('Оплата')->native()
-                    ->options(['unpaid' => 'Не оплачен', 'paid' => 'Оплачен', 'refunded' => 'Возврат']),
-                TextInput::make('ttn')->label('ТТН Новой Почты')->maxLength(40),
-                Textarea::make('admin_note')->label('Заметка для себя')->rows(2),
+                    ->options(['unpaid' => 'Не оплачено', 'paid' => 'Оплачено', 'refunded' => 'Повернення']),
+                TextInput::make('ttn')->label('ТТН Нової Пошти')->maxLength(40),
+                Textarea::make('admin_note')->label('Нотатка для себе')->rows(2),
             ]),
-            Section::make('Покупатель')->columns(2)->components([
-                TextEntry::make('name')->label('Имя'),
+            Section::make('Покупець')->columns(2)->components([
+                TextEntry::make('name')->label('Ім’я'),
                 TextEntry::make('phone')->label('Телефон')
                     ->url(fn (Order $record) => 'tel:'.preg_replace('/[^0-9+]/', '', $record->phone))
                     ->copyable(),
-                TextEntry::make('city')->label('Город'),
-                TextEntry::make('delivery_point')->label('Отделение / почтомат'),
-                TextEntry::make('comment')->label('Комментарий')->placeholder('—')->columnSpanFull(),
+                TextEntry::make('city')->label('Місто'),
+                TextEntry::make('delivery_point')->label('Відділення / поштомат'),
+                TextEntry::make('comment')->label('Коментар')->placeholder('—')->columnSpanFull(),
             ]),
-            Section::make('Состав заказа')->components([
+            Section::make('Склад замовлення')->components([
                 TextEntry::make('items')->hiddenLabel()
                     ->state(fn (Order $record) => collect($record->items)->map(
                         fn ($i) => "{$i['name']} · {$i['sku']} · {$i['qty']} шт · ".($i['price'] * $i['qty']).' грн'
                     )->all())
                     ->listWithLineBreaks()->bulleted(),
-                TextEntry::make('total')->label('Итого')->suffix(' грн')->weight('bold'),
+                TextEntry::make('total')->label('Разом')->suffix(' грн')->weight('bold'),
             ]),
         ]);
     }

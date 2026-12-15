@@ -56,7 +56,7 @@ class Catalog
     {
         $product = Product::where('is_active', true)->find($item['product'] ?? 0);
         if (! $product || ! in_array((int) ($item['freq'] ?? 0), array_map('intval', $product->frequencies ?? []), true)) {
-            throw ValidationException::withMessages(['items' => 'Товар или частота больше недоступны. Обновите страницу.']);
+            throw ValidationException::withMessages(['items' => 'Товар або частота більше недоступні. Оновіть сторінку.']);
         }
 
         $price = $product->base_price;
@@ -68,7 +68,7 @@ class Catalog
             }
             $value = $group->values->firstWhere('code', $item['opts'][$group->key] ?? null);
             if (! $value) {
-                throw ValidationException::withMessages(['items' => "Не выбран параметр «{$group->title}»."]);
+                throw ValidationException::withMessages(['items' => "Не обрано параметр «{$group->title}»."]);
             }
             $price += $value->price_delta;
             $codes[] = $value->code;
@@ -77,7 +77,7 @@ class Catalog
         }
         foreach ($excluded ?? [] as $code => $ex) {
             if (array_intersect($ex, $codes)) {
-                throw ValidationException::withMessages(['items' => 'Выбрано несовместимое сочетание параметров.']);
+                throw ValidationException::withMessages(['items' => 'Обрано несумісне поєднання параметрів.']);
             }
         }
 

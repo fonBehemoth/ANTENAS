@@ -13,8 +13,8 @@ class OrderNotifier
     public function send(Order $order): void
     {
         $lines = collect($order->items)->map(fn ($i) => "• {$i['name']} ({$i['sku']}) × {$i['qty']} = ".($i['price'] * $i['qty']).' грн')->implode("\n");
-        $text = "🛒 Новый заказ {$order->number}\n{$order->name}, {$order->phone}\n{$order->city}, {$order->delivery_point}\n\n{$lines}\n\nИтого: {$order->total} грн"
-            .($order->comment ? "\nКомментарий: {$order->comment}" : '')
+        $text = "🛒 Нове замовлення {$order->number}\n{$order->name}, {$order->phone}\n{$order->city}, {$order->delivery_point}\n\n{$lines}\n\nРазом: {$order->total} грн"
+            .($order->comment ? "\nКоментар: {$order->comment}" : '')
             ."\n\n".url('/admin/orders/'.$order->id.'/edit');
 
         $token = config('services.telegram.bot_token');
@@ -33,7 +33,7 @@ class OrderNotifier
 
         if ($to = config('services.orders.email')) {
             try {
-                Mail::raw($text, fn ($m) => $m->to($to)->subject("Новый заказ {$order->number}"));
+                Mail::raw($text, fn ($m) => $m->to($to)->subject("Нове замовлення {$order->number}"));
             } catch (\Throwable $e) {
                 Log::warning('Order email failed', ['order' => $order->number, 'error' => $e->getMessage()]);
             }

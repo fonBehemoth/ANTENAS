@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class Order extends Model
 {
     public const STATUSES = [
-        'new' => 'Новый',
-        'confirmed' => 'Подтверждён',
-        'paid' => 'Оплачен',
-        'shipped' => 'Отправлен',
-        'done' => 'Выполнен',
-        'cancelled' => 'Отменён',
+        'new' => 'Нове',
+        'confirmed' => 'Підтверджено',
+        'paid' => 'Оплачено',
+        'shipped' => 'Відправлено',
+        'done' => 'Виконано',
+        'cancelled' => 'Скасовано',
     ];
 
     public const STATUS_COLORS = [

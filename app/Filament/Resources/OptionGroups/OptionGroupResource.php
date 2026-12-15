@@ -20,9 +20,9 @@ class OptionGroupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?string $modelLabel = 'параметр конфигуратора';
+    protected static ?string $modelLabel = 'параметр';
 
-    protected static ?string $pluralModelLabel = 'Конфигуратор';
+    protected static ?string $pluralModelLabel = 'Параметри товарів';
 
     protected static ?int $navigationSort = 3;
 

@@ -12,12 +12,12 @@ class EditOrder extends EditRecord
 
     public function getTitle(): string
     {
-        return 'Заказ '.$this->getRecord()->number;
+        return 'Замовлення '.$this->getRecord()->number;
     }
 
     protected function getHeaderActions(): array
     {
-        // Удаление спрятано в меню: обычно заказ не удаляют, а ставят статус «Отменён».
+        // Видалення сховано в меню: зазвичай замовлення не видаляють, а ставлять статус «Скасовано».
         return [
             \Filament\Actions\ActionGroup::make([DeleteAction::make()]),
         ];

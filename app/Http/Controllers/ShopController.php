@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Post;
+use App\Models\Product;
+use App\Models\Review;
 use App\Models\SiteSetting;
 use App\Services\Catalog;
 use App\Services\OrderNotifier;
@@ -13,24 +16,112 @@ use Illuminate\Support\Str;
 
 class ShopController extends Controller
 {
-    public function index(Catalog $catalog)
+    public function home()
     {
-        $s = SiteSetting::get();
-
-        return view('shop', [
-            's' => $s,
-            'shop' => [
-                'products' => $catalog->products(),
-                'options' => $catalog->options(),
-                'types' => \App\Models\Product::TYPES,
-                'ok' => $s['order_success'],
-            ],
+        return view('home', [
+            'featured' => Product::visible()->where('is_featured', true)->withAvg('approvedReviews as rating', 'rating')->withCount('approvedReviews as reviews_n')->orderBy('sort')->take(8)->get(),
+            'posts' => Post::published()->take(3)->get(),
         ]);
+    }
+
+    public function catalog(Request $request)
+    {
+        $all = Product::visible()->get();
+        $q = Product::visible()->withAvg('approvedReviews as rating', 'rating')->withCount('approvedReviews as reviews_n');
+
+        $f = $request->validate([
+            'type' => ['nullable', 'array'], 'type.*' => ['string', 'max:20'],
+            'min' => ['nullable', 'integer', 'min:0'], 'max' => ['nullable', 'integer', 'min:0'],
+            'freq' => ['nullable', 'integer', 'min:1'],
+            'stock' => ['nullable', 'boolean'],
+            'sort' => ['nullable', 'in:popular,cheap,expensive,name'],
+            'view' => ['nullable', 'in:grid,list'],
+        ]);
+        if (! empty($f['type'])) {
+            $q->whereIn('type', $f['type']);
+        }
+        if (isset($f['min'])) {
+            $q->where('base_price', '>=', $f['min']);
+        }
+        if (isset($f['max'])) {
+            $q->where('base_price', '<=', $f['max']);
+        }
+        if (! empty($f['stock'])) {
+            $q->where('in_stock', true);
+        }
+        match ($f['sort'] ?? 'popular') {
+            'cheap' => $q->orderBy('base_price'),
+            'expensive' => $q->orderByDesc('base_price'),
+            'name' => $q->orderBy('name'),
+            default => $q->orderBy('sort'),
+        };
+        $products = $q->get();
+        if (! empty($f['freq'])) {
+            $products = $products->filter(fn ($p) => in_array((int) $f['freq'], array_map('intval', $p->frequencies ?? []), true))->values();
+        }
+
+        $freqs = $all->flatMap(fn ($p) => array_map('intval', $p->frequencies ?? []))->countBy()->sortKeys();
+
+        return view('catalog', [
+            'products' => $products,
+            'f' => $f + ['sort' => 'popular', 'view' => 'grid'],
+            'types' => $all->countBy('type'),
+            'freqs' => $freqs,
+            'priceMin' => (int) $all->min('base_price'),
+            'priceMax' => (int) $all->max('base_price'),
+        ]);
+    }
+
+    public function product(Product $product, Catalog $catalog)
+    {
+        abort_unless($product->is_active, 404);
+        $product->loadAvg('approvedReviews as rating', 'rating')->loadCount('approvedReviews as reviews_n');
+
+        return view('product', [
+            'p' => $product,
+            'reviews' => $product->approvedReviews()->take(30)->get(),
+            'options' => $catalog->options(),
+            'related' => Product::visible()->whereKeyNot($product->id)->orderByRaw('type = ? desc', [$product->type])->orderBy('sort')->take(4)->get(),
+        ]);
+    }
+
+    public function search(Request $request)
+    {
+        $term = Str::limit(trim((string) $request->query('q')), 80, '');
+        $products = $term === '' ? collect() : Product::visible()
+            ->where(fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('description', 'like', "%{$term}%")->orWhere('sku', 'like', "%{$term}%"))
+            ->orderBy('sort')->get();
+
+        return view('search', ['term' => $term, 'products' => $products]);
+    }
+
+    public function cart(Catalog $catalog)
+    {
+        return view('cart', ['products' => $catalog->products()]);
+    }
+
+    public function favorites(Catalog $catalog)
+    {
+        return view('favorites', ['products' => $catalog->products()]);
+    }
+
+    public function review(Request $request, Product $product)
+    {
+        if (filled($request->input('website'))) {
+            return back();
+        }
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'text' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+        $product->reviews()->create(['name' => strip_tags($data['name']), 'rating' => $data['rating'], 'text' => strip_tags($data['text'])]);
+
+        return redirect()->to(route('product', $product).'#reviews')->with('review_sent', true);
     }
 
     public function order(Request $request, Catalog $catalog, OrderNotifier $notifier): JsonResponse
     {
-        // Ловушка для ботов: скрытое поле должно остаться пустым.
         if (filled($request->input('website'))) {
             return response()->json(['ok' => true]);
         }
@@ -70,6 +161,6 @@ class ShopController extends Controller
 
         $notifier->send($order);
 
-        return response()->json(['ok' => true, 'number' => $order->number]);
+        return response()->json(['ok' => true, 'number' => $order->number, 'message' => SiteSetting::get()['order_success']]);
     }
 }

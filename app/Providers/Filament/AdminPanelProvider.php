@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('IronLink · Админка')
+            ->brandName('IronLink · Адмінка')
             ->colors([
                 'primary' => Color::hex('#334E68'),
             ])

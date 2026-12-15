@@ -16,7 +16,7 @@ class OptionGroupsTable
             ->reorderable('sort')
             ->columns([
                 TextColumn::make('title')->label('Параметр'),
-                TextColumn::make('values.label')->label('Варианты')->badge()->separator(','),
+                TextColumn::make('values.label')->label('Варіанти')->badge()->separator(','),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }
