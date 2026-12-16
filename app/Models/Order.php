@@ -26,7 +26,7 @@ class Order extends Model
 
     protected $fillable = [
         'number', 'name', 'phone', 'city', 'delivery_point', 'comment',
-        'items', 'total', 'status', 'payment_status', 'ttn', 'admin_note',
+        'items', 'total', 'currency', 'country', 'status', 'payment_status', 'payment_provider', 'payment_ref', 'ttn', 'admin_note',
     ];
 
     protected function casts(): array

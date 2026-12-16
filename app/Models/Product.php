@@ -18,7 +18,7 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'slug', 'sku', 'type', 'image', 'gallery', 'elements', 'gain', 'beam',
-        'description', 'short_description', 'specs', 'base_price', 'old_price', 'frequencies', 'freq_any', 'option_rules',
+        'description', 'short_description', 'specs', 'base_price', 'prices', 'old_price', 'frequencies', 'freq_any', 'option_rules',
         'is_active', 'in_stock', 'is_featured', 'sort', 'meta_title', 'meta_description',
     ];
 
@@ -28,6 +28,7 @@ class Product extends Model
             'gallery' => 'array',
             'frequencies' => 'array',
             'freq_any' => 'boolean',
+            'prices' => 'array',
             'option_rules' => 'array',
             'specs' => 'array',
             'is_active' => 'boolean',
@@ -80,6 +81,17 @@ class Product extends Model
             collect(is_string($v) ? json_decode($v, true) : $v)->map(fn ($codes) => array_values(array_map('strval', (array) $codes)))->all(),
             JSON_UNESCAPED_UNICODE
         ));
+    }
+
+    /** Ціна у валюті; null — у цій валюті товар не продається. */
+    public function priceIn(string $currency): ?int
+    {
+        if ($currency === config('shop.base_currency')) {
+            return (int) $this->base_price;
+        }
+        $v = ($this->prices ?? [])[$currency] ?? null;
+
+        return $v === null || $v === '' ? null : (int) $v;
     }
 
     /** Межі частот: [мін, макс]. */

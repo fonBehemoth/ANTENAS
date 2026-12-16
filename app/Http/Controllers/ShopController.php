@@ -140,6 +140,7 @@ class ShopController extends Controller
             'city' => ['required', 'string', 'max:120'],
             'delivery_point' => ['required', 'string', 'max:160'],
             'comment' => ['nullable', 'string', 'max:1000'],
+            'country' => ['nullable', 'string', 'size:2'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.product' => ['required', 'integer'],
             'items.*.freq' => ['required', 'integer'],
@@ -148,10 +149,14 @@ class ShopController extends Controller
             'items.*.qty' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
-        $items = array_map(fn ($i) => $catalog->price($i), $data['items']);
+        // Ціна — за країною доставки (не за IP). Поки продаємо лише в Україну.
+        $country = strtoupper($data['country'] ?? 'UA');
+        $region = \App\Support\Region::forCountry($country)
+            ?? throw \Illuminate\Validation\ValidationException::withMessages(['country' => 'Доставка в цю країну поки недоступна.']);
+        $items = array_map(fn ($i) => $catalog->price($i, $region['currency']), $data['items']);
         $total = array_sum(array_map(fn ($i) => $i['price'] * $i['qty'], $items));
 
-        $order = DB::transaction(function () use ($data, $items, $total) {
+        $order = DB::transaction(function () use ($data, $items, $total, $region, $country) {
             $order = Order::create([
                 'number' => 'tmp-'.Str::random(10),
                 'name' => strip_tags($data['name']),
@@ -161,6 +166,9 @@ class ShopController extends Controller
                 'comment' => isset($data['comment']) ? strip_tags($data['comment']) : null,
                 'items' => $items,
                 'total' => $total,
+                'currency' => $region['currency'],
+                'country' => $country,
+                'payment_provider' => app(\App\Payments\PaymentManager::class)->forCurrency($region['currency']),
             ]);
             $order->update(['number' => 'IL-'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)]);
 

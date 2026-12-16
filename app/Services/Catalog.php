@@ -54,14 +54,18 @@ class Catalog
      *
      * @param  array{product:int, freq:int, opts:array<string,string>, qty:int}  $item
      */
-    public function price(array $item): array
+    public function price(array $item, ?string $currency = null): array
     {
         $product = Product::where('is_active', true)->find($item['product'] ?? 0);
         if (! $product || ! $product->acceptsFreq((int) ($item['freq'] ?? 0))) {
             throw ValidationException::withMessages(['items' => 'Товар або частота більше недоступні. Оновіть сторінку.']);
         }
 
-        $price = $product->base_price;
+        $currency ??= config('shop.base_currency');
+        $price = $product->priceIn($currency);
+        if ($price === null) {
+            throw ValidationException::withMessages(['items' => "«{$product->name}» недоступний для доставки в цю країну."]);
+        }
         $codes = [];
         $labels = [];
         foreach (OptionGroup::with(['values' => fn ($q) => $q->where('is_active', true)])->orderBy('sort')->get() as $group) {
@@ -73,7 +77,7 @@ class Catalog
             if (! $value) {
                 throw ValidationException::withMessages(['items' => "Не обрано параметр «{$group->title}»."]);
             }
-            $price += $value->price_delta;
+            $price += $value->deltaIn($currency);
             $codes[] = $value->code;
             $labels[] = "{$group->title}: {$value->label}";
             $excluded[$value->code] = $value->excludes ?? [];

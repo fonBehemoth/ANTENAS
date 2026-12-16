@@ -71,6 +71,22 @@ class ShopTest extends TestCase
         $this->postJson('/kastomni-anteny', ['name' => 'x', 'phone' => '1', 'task' => 'коротко'])->assertUnprocessable();
     }
 
+    public function test_foreign_regions_are_prepared_but_closed(): void
+    {
+        // Зараз: лише Україна.
+        $this->postJson('/order', ['name' => 'J', 'phone' => '+48501112233', 'city' => 'Warszawa', 'delivery_point' => 'x', 'country' => 'PL', 'items' => [$this->item()]])->assertUnprocessable();
+        $this->assertSame('UAH', Order::query()->firstOrNew()->currency ?? 'UAH');
+
+        // Після відкриття ЄС: ціна в EUR із полів товару, товар без EUR-ціни не продається.
+        config(['shop.enabled_regions' => ['UA', 'EU']]);
+        \App\Models\Product::find(1)->update(['prices' => ['EUR' => 70]]);
+        $this->postJson('/order', ['name' => 'J', 'phone' => '+48501112233', 'city' => 'Warszawa', 'delivery_point' => 'x', 'country' => 'PL', 'items' => [$this->item()]])->assertOk();
+        $o = Order::latest('id')->first();
+        $this->assertSame(['EUR', 'PL', 140, 'manual'], [$o->currency, $o->country, $o->total, $o->payment_provider]);
+        $id = \App\Models\Product::where('slug', 'shtyrova')->value('id');
+        $this->postJson('/order', ['name' => 'J', 'phone' => '+48501112233', 'city' => 'W', 'delivery_point' => 'x', 'country' => 'PL', 'items' => [['product' => $id, 'freq' => 1000, 'qty' => 1, 'opts' => ['connector' => 'SMA', 'cable' => '316']]]])->assertUnprocessable();
+    }
+
     public function test_telegram_is_notified_when_configured(): void
     {
         config(['services.telegram.bot_token' => 'x', 'services.telegram.chat_id' => '1']);

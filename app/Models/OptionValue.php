@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OptionValue extends Model
 {
-    protected $fillable = ['option_group_id', 'code', 'label', 'image', 'price_delta', 'excludes', 'is_default', 'is_active', 'sort'];
+    protected $fillable = ['option_group_id', 'code', 'label', 'image', 'price_delta', 'price_deltas', 'excludes', 'is_default', 'is_active', 'sort'];
 
     protected function casts(): array
     {
-        return [
+        return ['price_deltas' => 'array', 
             'excludes' => 'array',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
@@ -21,5 +21,13 @@ class OptionValue extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(OptionGroup::class, 'option_group_id');
+    }
+
+    /** Доплата у валюті; для іноземної валюти без значення — 0. */
+    public function deltaIn(string $currency): int
+    {
+        return $currency === config('shop.base_currency')
+            ? (int) $this->price_delta
+            : (int) (($this->price_deltas ?? [])[$currency] ?? 0);
     }
 }
