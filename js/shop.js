@@ -23,7 +23,7 @@ if(P){
  function draw(){
   for(let i=0;i<2;i++){const x=blocked();for(const g of O)if(x.has(st.o[g.k])){const a=g.v.find(v=>!x.has(v.c));if(a)st.o[g.k]=a.c}}
   const x=blocked();
-  $('#opts').innerHTML=(P.any?`<fieldset><legend>Частота, МГц</legend><input class="fin" type="number" name="__fa" inputmode="numeric" min="${P.fmin}" max="${P.fmax}" step="1" placeholder="від ${P.fmin} до ${P.fmax}" value="${st.f??''}"><small class="fhint" id="fhint">Виготовимо під будь-яку частоту від ${P.fmin} до ${P.fmax} МГц</small></fieldset>`:P.freqs.length>1?grp('Частота, МГц','__f',P.freqs.map(f=>[f,f,0]),st.f):'')+O.map(g=>grp(g.t,g.k,g.v.map(v=>[v.c,v.l,v.d,x.has(v.c)]),st.o[g.k])).join('');
+  $('#opts').innerHTML=(P.any?`<fieldset><legend>Центральна частота, МГц</legend><input class="fin" type="number" name="__fa" inputmode="numeric" min="${P.fmin}" max="${P.fmax}" step="1" placeholder="від ${P.fmin} до ${P.fmax}" value="${st.f??''}"><small class="fhint" id="fhint">Виготовимо під будь-яку центральну частоту від ${P.fmin} до ${P.fmax} МГц</small></fieldset>`:P.freqs.length>1?grp('Частота, МГц','__f',P.freqs.map(f=>[f,f,0]),st.f):'')+O.map(g=>grp(g.t,g.k,g.v.map(v=>[v.c,v.l,v.d,x.has(v.c)]),st.o[g.k])).join('');
   const vals=O.map(g=>g.v.find(v=>v.c===st.o[g.k]));
   st.price=P.price+vals.reduce((s,v)=>s+(v?.d||0),0);
   st.sku=('IL-'+P.slug+'-'+st.f+(vals.length?'-'+vals.map(v=>v.c).join('-'):'')).toUpperCase();
