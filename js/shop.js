@@ -103,5 +103,6 @@ if(FF&&CG){
  if([...qs.keys()].length){const t=qs.getAll('type[]');$$('input[name="type[]"]',FF).forEach(i=>i.checked=t.includes(i.value));if(qs.has('stock'))FF.stock.checked=true;if(qs.has('freq'))FF.freq.value=qs.get('freq');if(qs.has('min')){FF.min.value=qs.get('min');clampIn(FF.min)}if(qs.has('max')){FF.max.value=qs.get('max');clampIn(FF.max)}if(qs.get('sort'))st.sort=qs.get('sort');if(qs.get('view'))st.view=qs.get('view')}
  apply(false);
 }
+const SG=$('#stage');if(SG&&'IntersectionObserver'in window){new IntersectionObserver(([e])=>SG.classList.toggle('paused',!e.isIntersecting)).observe(SG);document.addEventListener('visibilitychange',()=>SG.classList.toggle('paused',document.hidden))}
 badges();
 }
