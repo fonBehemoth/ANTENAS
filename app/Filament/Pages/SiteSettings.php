@@ -68,6 +68,11 @@ class SiteSettings extends Page
                     MarkdownEditor::make('catalog_seo')->label('SEO-текст під товарами (згортається)'),
                     Textarea::make('order_success')->label('Повідомлення після оформлення замовлення')->rows(2)->maxLength(300),
                 ]),
+                Tab::make('Кастомні антени')->schema([
+                    TextInput::make('custom_title')->label('Заголовок сторінки')->maxLength(80),
+                    MarkdownEditor::make('custom_text')->label('Текст над формою'),
+                    Textarea::make('custom_success')->label('Повідомлення після надсилання заявки')->rows(2)->maxLength(300),
+                ]),
                 Tab::make('Контакти')->schema([
                     Section::make()->columns(2)->components([
                         TextInput::make('phone')->label('Телефон')->tel()->maxLength(40),

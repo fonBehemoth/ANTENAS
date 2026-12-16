@@ -17,6 +17,21 @@ class OrderNotifier
             .($order->comment ? "\nКоментар: {$order->comment}" : '')
             ."\n\n".url('/admin/orders/'.$order->id.'/edit');
 
+        $this->deliver($text, "Нове замовлення {$order->number}", $order->number);
+    }
+
+    public function sendCustom(\App\Models\CustomRequest $r): void
+    {
+        $text = "🛠 Заявка на кастомну антену #{$r->id}\n{$r->name}, {$r->phone}"
+            .($r->frequency ? "\nЧастота: {$r->frequency}" : '')
+            .($r->connector ? "\nРоз’єм: {$r->connector}" : '')
+            .($r->cable ? "\nКабель: {$r->cable}" : '')
+            ."\n\n{$r->task}\n\n".url('/admin/custom-requests/'.$r->id.'/edit');
+        $this->deliver($text, "Кастомна антена: заявка #{$r->id}", 'custom-'.$r->id);
+    }
+
+    private function deliver(string $text, string $subject, string $ref): void
+    {
         $token = config('services.telegram.bot_token');
         $chat = config('services.telegram.chat_id');
         if ($token && $chat) {
@@ -27,15 +42,15 @@ class OrderNotifier
                     'disable_web_page_preview' => 'true',
                 ])->throw();
             } catch (\Throwable $e) {
-                Log::warning('Telegram notification failed', ['order' => $order->number, 'error' => $e->getMessage()]);
+                Log::warning('Telegram notification failed', ['ref' => $ref, 'error' => $e->getMessage()]);
             }
         }
 
         if ($to = config('services.orders.email')) {
             try {
-                Mail::raw($text, fn ($m) => $m->to($to)->subject("Нове замовлення {$order->number}"));
+                Mail::raw($text, fn ($m) => $m->to($to)->subject($subject));
             } catch (\Throwable $e) {
-                Log::warning('Order email failed', ['order' => $order->number, 'error' => $e->getMessage()]);
+                Log::warning('Order email failed', ['ref' => $ref, 'error' => $e->getMessage()]);
             }
         }
     }

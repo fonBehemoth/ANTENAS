@@ -61,6 +61,16 @@ class ShopTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_custom_antenna_request_is_saved_and_sent_to_telegram(): void
+    {
+        config(['services.telegram.bot_token' => 'x', 'services.telegram.chat_id' => '1']);
+        $this->get('/kastomni-anteny')->assertOk()->assertSee('Надіслати заявку');
+        $this->postJson('/kastomni-anteny', ['name' => 'Ігор', 'phone' => '+380501112233', 'frequency' => '1240', 'task' => '<b>Потрібна</b> антена на 1240 МГц, 2 шт.'])->assertOk();
+        $this->assertSame('Потрібна антена на 1240 МГц, 2 шт.', \App\Models\CustomRequest::first()->task);
+        Http::assertSent(fn ($r) => str_contains($r['text'], 'кастомну антену') && str_contains($r['text'], '1240'));
+        $this->postJson('/kastomni-anteny', ['name' => 'x', 'phone' => '1', 'task' => 'коротко'])->assertUnprocessable();
+    }
+
     public function test_telegram_is_notified_when_configured(): void
     {
         config(['services.telegram.bot_token' => 'x', 'services.telegram.chat_id' => '1']);

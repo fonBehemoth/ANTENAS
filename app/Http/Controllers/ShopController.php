@@ -171,4 +171,28 @@ class ShopController extends Controller
 
         return response()->json(['ok' => true, 'number' => $order->number, 'message' => SiteSetting::get()['order_success']]);
     }
+
+    public function custom()
+    {
+        return view('custom');
+    }
+
+    public function customRequest(Request $request, OrderNotifier $notifier): JsonResponse
+    {
+        if (filled($request->input('website'))) {
+            return response()->json(['ok' => true]);
+        }
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:40', 'regex:/^[0-9+()\-\s]{7,40}$/'],
+            'frequency' => ['nullable', 'string', 'max:80'],
+            'connector' => ['nullable', 'string', 'max:80'],
+            'cable' => ['nullable', 'string', 'max:80'],
+            'task' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+        $req = \App\Models\CustomRequest::create(array_map(fn ($v) => is_string($v) ? strip_tags($v) : $v, $data));
+        $notifier->sendCustom($req);
+
+        return response()->json(['ok' => true, 'message' => \App\Models\SiteSetting::get()['custom_success'] ?? '']);
+    }
 }

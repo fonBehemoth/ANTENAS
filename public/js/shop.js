@@ -105,6 +105,18 @@ if(FF&&CG){
  if([...qs.keys()].length){const t=qs.getAll('type[]');$$('input[name="type[]"]',FF).forEach(i=>i.checked=t.includes(i.value));if(qs.has('stock'))FF.stock.checked=true;if(qs.has('freq'))FF.freq.value=qs.get('freq');if(qs.has('min')){FF.min.value=qs.get('min');clampIn(FF.min)}if(qs.has('max')){FF.max.value=qs.get('max');clampIn(FF.max)}if(qs.get('sort'))st.sort=qs.get('sort');if(qs.get('view'))st.view=qs.get('view')}
  apply(false);
 }
+/* ---------- заявка на кастомну антену ---------- */
+const CF=$('#cform');
+if(CF)CF.addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(CF));
+ if(!String(body.name||'').trim()||!String(body.phone||'').trim()||String(body.task||'').trim().length<10){$('#cerr').textContent='Вкажіть ім’я, телефон і опишіть задачу (хоча б кілька слів).';return}
+ $('#csend').disabled=true;$('#cerr').textContent='';
+ try{const r=await fetch(CF.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':$('meta[name=csrf-token]').content},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+  if(r.ok){CF.hidden=true;$('#cdone').hidden=false;$('#cdoneT').textContent=j.message||'Дякуємо! Зв’яжемося з вами.'}
+  else if(r.status===429)$('#cerr').textContent='Забагато спроб. Спробуйте пізніше.';
+  else if(r.status===419)$('#cerr').textContent='Сторінка застаріла. Оновіть її та спробуйте ще раз.';
+  else $('#cerr').textContent=Object.values(j.errors||{}).flat()[0]||'Не вдалося надіслати заявку.'}
+ catch(_){$('#cerr').textContent='Немає зв’язку. Спробуйте ще раз.'}
+ $('#csend').disabled=false});
 const SG=$('#stage');if(SG&&'IntersectionObserver'in window){new IntersectionObserver(([e])=>SG.classList.toggle('paused',!e.isIntersecting)).observe(SG);document.addEventListener('visibilitychange',()=>SG.classList.toggle('paused',document.hidden))}
 badges();
 }

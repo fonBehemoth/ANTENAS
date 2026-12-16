@@ -14,6 +14,9 @@ Route::get('/obrane', [ShopController::class, 'favorites'])->name('favorites');
 Route::get('/blog', [ContentController::class, 'blog'])->name('blog');
 Route::get('/blog/{post:slug}', [ContentController::class, 'post'])->name('post');
 
+Route::get('/kastomni-anteny', [ShopController::class, 'custom'])->name('custom');
+Route::post('/kastomni-anteny', [ShopController::class, 'customRequest'])->middleware('throttle:3,10')->name('custom.request');
+
 // Не більше 5 замовлень на хвилину з однієї IP: захист від спаму.
 Route::post('/order', [ShopController::class, 'order'])->middleware('throttle:5,1')->name('order');
 

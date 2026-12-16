@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="{{ asset('css/shop.css') }}?v={{ filemtime(public_path('css/shop.css')) }}">
 </head><body>
 <div class="top"><div class="w">
-  <nav aria-label="Інформація">@foreach($navPages->where('in_topbar', true) as $np)<a href="{{ route('page', $np->slug) }}">{{ $np->title }}</a>@endforeach<a href="{{ route('blog') }}">Блог</a></nav>
+  <nav aria-label="Інформація">@foreach($navPages->where('in_topbar', true) as $np)<a href="{{ route('page', $np->slug) }}">{{ $np->title }}</a>@endforeach<a href="{{ route('custom') }}">Кастомні антени</a><a href="{{ route('blog') }}">Блог</a></nav>
   <div class="ct">@if($tel)<a href="tel:{{ $tel }}">@include('partials.icon',['n'=>'phone']){{ $s['phone'] }}</a>@endif<span>@include('partials.icon',['n'=>'clock']){{ $s['schedule'] }}</span></div>
 </div></div>
 <header class="h"><div class="w">
@@ -30,7 +30,7 @@
 <main>@yield('main')</main>
 <footer class="f"><div class="w">
   <div><a class="logo" href="{{ route('home') }}">Iron<b>Link</b></a><p>{{ $s['footer_text'] }}</p><p>{{ $s['seller'] }}</p></div>
-  <div><h4>Каталог</h4><a href="{{ route('catalog') }}">Усі антени</a>@foreach(\App\Models\Product::TYPES as $k => $t)<a href="{{ route('catalog', ['type' => [$k]]) }}">{{ $t }}</a>@endforeach</div>
+  <div><h4>Каталог</h4><a href="{{ route('catalog') }}">Усі антени</a>@foreach(\App\Models\Product::TYPES as $k => $t)<a href="{{ route('catalog', ['type' => [$k]]) }}">{{ $t }}</a>@endforeach<a href="{{ route('custom') }}">Кастомні антени</a></div>
   <div><h4>Покупцям</h4>@foreach($navPages->where('in_footer', true) as $np)<a href="{{ route('page', $np->slug) }}">{{ $np->title }}</a>@endforeach<a href="{{ route('blog') }}">Блог</a></div>
   <div><h4>Контакти</h4>
     @if($tel)<a class="ctl" href="tel:{{ $tel }}">@include('partials.icon',['n'=>'phone']){{ $s['phone'] }}</a>@endif

@@ -15,7 +15,7 @@ class ReviewsTable
     {
         return $table->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('name')->label('Відгук')->description(fn ($r) => str($r->text)->limit(80))->wrap()->searchable(['name', 'text']),
+                TextColumn::make('name')->label('Відгук')->description(fn ($record) => str($record->text)->limit(80))->wrap()->searchable(['name', 'text']),
                 TextColumn::make('product.name')->label('Товар')->visibleFrom('md'),
                 TextColumn::make('rating')->label('★')->badge()->color(fn ($state) => $state >= 4 ? 'success' : ($state >= 3 ? 'warning' : 'danger')),
                 ToggleColumn::make('is_approved')->label('На сайті'),
