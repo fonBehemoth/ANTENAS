@@ -7,7 +7,7 @@
     'Кількість елементів' => $p->elements,
     'Підсилення' => $p->gain ? rtrim(rtrim(number_format($p->gain,1,'.',''),'0'),'.').' дБі' : null,
     'Ширина променя' => $p->beam,
-    'Частоти' => $p->freq_any ? 'будь-яка від '.$p->freqBounds()[0].' до '.$p->freqBounds()[1].' МГц (виготовляємо під вашу частоту)' : implode(', ', $p->frequencies ?? []).' МГц',
+    ($p->freq_any ? 'Центральна частота' : 'Частоти') => $p->freq_any ? 'будь-яка від '.$p->freqBounds()[0].' до '.$p->freqBounds()[1].' МГц (виготовляємо під вашу)' : implode(', ', $p->frequencies ?? []).' МГц',
   ]);
   foreach ($p->specs ?? [] as $row) { if (!empty($row['name'])) $specs[$row['name']] = $row['value'] ?? ''; }
 @endphp
