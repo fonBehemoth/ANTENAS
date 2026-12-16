@@ -96,7 +96,8 @@ if(FF&&CG){
  FF.addEventListener('submit',e=>{e.preventDefault();apply()});
  FF.addEventListener('change',e=>{if(e.target.type==='number')clampIn(e.target);apply()});
  let ti;FF.addEventListener('input',e=>{if(e.target.type!=='number')return;clearTimeout(ti);ti=setTimeout(()=>apply(),500)});
- $$('[data-sort-k]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();st.sort=a.dataset.sortK;apply()}));
+ $$('[data-sort-k]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();st.sort=a.dataset.sortK;apply();$('#sortdd')?.removeAttribute('open')}));
+ document.addEventListener('click',e=>{const d=$('#sortdd');if(d&&d.open&&!d.contains(e.target))d.removeAttribute('open')});
  $$('[data-view-k]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();st.view=a.dataset.viewK;apply()}));
  $$('#freset,[data-reset]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$$('input[type=checkbox]',FF).forEach(i=>i.checked=false);FF.min.value='';FF.max.value='';FF.freq.value='';apply()}));
  const qs=new URLSearchParams(location.search);
