@@ -15,6 +15,7 @@ $paths = [
  'gauge' => '<path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-5"/><circle cx="12" cy="16" r="1.3"/>',
  'tune' => '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
  'card' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+ 'sort' => '<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/>',
  'filter' => '<path d="M4 5h16l-6 8v5l-4 2v-7z"/>',
  'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
  'signal' => '<path d="M12 20v-8"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.5 18.5a9 9 0 0 1 0-13M18.5 5.5a9 9 0 0 1 0 13"/><circle cx="12" cy="12" r="1.2"/>',

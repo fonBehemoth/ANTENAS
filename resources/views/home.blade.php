@@ -15,7 +15,6 @@
     <div class="nums">@foreach(['433 МГц','2.4 ГГц','12.8 дБі','КСХ 1.3','868 МГц','5.8 ГГц','35°','1.2 ГГц'] as $i => $n)<span style="--i:{{ $i }}">{{ $n }}</span>@endforeach</div>
     @php $orb = $imgs->take(4); @endphp
     <div class="orbit" style="--n:{{ max(1, $orb->count()) }}">@foreach($orb as $i => $src)<img src="{{ $src }}" alt="" style="--k:{{ $i }}" @if($i > 0) loading="lazy" @endif>@endforeach</div>
-    <div class="tag t1">@include('partials.icon',['n'=>'gauge'])<div><b>КСХ ≤ 1.5</b>протокол у комплекті</div></div>
   </div>
 </div></section>
 

@@ -26,9 +26,11 @@
     </form>
     <div>
       <div class="bar">
-        <span class="lbl">Сортування:</span>
-        <nav class="seg">@foreach(['popular'=>'за популярністю','cheap'=>'спочатку дешевші','expensive'=>'спочатку дорожчі','name'=>'за назвою'] as $k=>$t)<a href="{{ $q(['sort'=>$k]) }}" data-sort-k="{{ $k }}" class="{{ $f['sort']===$k?'on':'' }}">{{ $t }}</a>@endforeach</nav>
-        <div class="views"><a href="{{ $q(['view'=>'grid']) }}" data-view-k="grid" class="{{ $f['view']==='grid'?'on':'' }}" aria-label="Плиткою">@include('partials.icon',['n'=>'grid'])</a><a href="{{ $q(['view'=>'list']) }}" data-view-k="list" class="{{ $f['view']==='list'?'on':'' }}" aria-label="Списком">@include('partials.icon',['n'=>'list'])</a></div>
+        <div class="views">
+          <details class="sortdd" id="sortdd"><summary aria-label="Сортування" title="Сортування">@include('partials.icon',['n'=>'sort'])</summary>
+            <nav class="sortmenu"><b>Сортування</b>@foreach(['popular'=>'За популярністю','cheap'=>'Спочатку дешевші','expensive'=>'Спочатку дорожчі','name'=>'За назвою'] as $k=>$t)<a href="{{ $q(['sort'=>$k]) }}" data-sort-k="{{ $k }}" class="{{ $f['sort']===$k?'on':'' }}">{{ $t }}</a>@endforeach</nav>
+          </details>
+          <a href="{{ $q(['view'=>'grid']) }}" data-view-k="grid" class="{{ $f['view']==='grid'?'on':'' }}" aria-label="Плиткою">@include('partials.icon',['n'=>'grid'])</a><a href="{{ $q(['view'=>'list']) }}" data-view-k="list" class="{{ $f['view']==='list'?'on':'' }}" aria-label="Списком">@include('partials.icon',['n'=>'list'])</a></div>
       </div>
       <div class="grid {{ $f['view']==='list' ? 'list' : '' }}" id="cgrid">@foreach($products as $p)@include('partials.card')@endforeach</div>
       <div class="empty" id="cempty" @if(count($matchIds)) hidden @endif><h3>Нічого не знайдено</h3><p>Спробуйте змінити фільтри.</p><a class="btn" href="{{ route('catalog') }}" data-reset>Скинути фільтри</a></div>
