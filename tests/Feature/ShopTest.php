@@ -47,8 +47,8 @@ class ShopTest extends TestCase
     public function test_price_is_recalculated_on_server(): void
     {
         $this->order([$this->item() + ['price' => 1]])->assertOk()->assertJson(['number' => 'IL-00001']);
-        // 1950 база + 60 пигтейл + 250 наклон = 2260 × 2
-        $this->assertSame(4520, Order::first()->total);
+        // 2150 база + 60 пигтейл + 250 наклон = 2460 × 2
+        $this->assertSame(4920, Order::first()->total);
     }
 
     public function test_incompatible_options_and_unknown_frequency_are_rejected(): void
@@ -78,7 +78,7 @@ class ShopTest extends TestCase
 
     public function test_all_storefront_pages_render(): void
     {
-        foreach (['/antenny', '/antenny?type[]=yagi&sort=cheap&view=list&freq=2400', '/antenny/yagi-9-latun', '/koshyk', '/obrane', '/blog', '/blog/sma-chy-rp-sma', '/pro-nas', '/poshuk?q=Яґі'] as $url) {
+        foreach (['/antenny', '/antenny?type[]=yagi&sort=cheap&view=list&freq=2400', '/antenny/yagi-10-latun', '/koshyk', '/obrane', '/blog', '/blog/sma-chy-rp-sma', '/pro-nas', '/poshuk?q=Яґі'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/neisnuyucha')->assertNotFound();
@@ -86,10 +86,10 @@ class ShopTest extends TestCase
 
     public function test_review_is_hidden_until_approved(): void
     {
-        $this->post('/antenny/yagi-9-latun/vidguk', ['name' => 'Олег', 'rating' => 5, 'text' => 'Чудова антена, тримає зв’язок.'])->assertRedirect();
-        $this->get('/antenny/yagi-9-latun')->assertDontSee('Чудова антена');
+        $this->post('/antenny/yagi-10-latun/vidguk', ['name' => 'Олег', 'rating' => 5, 'text' => 'Чудова антена, тримає зв’язок.'])->assertRedirect();
+        $this->get('/antenny/yagi-10-latun')->assertDontSee('Чудова антена');
         \App\Models\Review::first()->update(['is_approved' => true]);
-        $this->get('/antenny/yagi-9-latun')->assertSee('Чудова антена');
+        $this->get('/antenny/yagi-10-latun')->assertSee('Чудова антена');
     }
 
     public function test_markdown_in_pages_strips_html(): void

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OptionValue extends Model
 {
-    protected $fillable = ['option_group_id', 'code', 'label', 'price_delta', 'excludes', 'is_default', 'is_active', 'sort'];
+    protected $fillable = ['option_group_id', 'code', 'label', 'image', 'price_delta', 'excludes', 'is_default', 'is_active', 'sort'];
 
     protected function casts(): array
     {

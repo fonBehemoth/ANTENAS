@@ -41,6 +41,7 @@ class Catalog
                 'v' => ($product ? $product->allowedValues($g) : $g->values)->map(fn ($v) => [
                     'c' => $v->code,
                     'l' => $v->label,
+                    'i' => $v->image ? Storage::disk('public')->url($v->image) : null,
                     'd' => $v->price_delta,
                     'x' => array_values($v->excludes ?? []),
                     'def' => $v->is_default,

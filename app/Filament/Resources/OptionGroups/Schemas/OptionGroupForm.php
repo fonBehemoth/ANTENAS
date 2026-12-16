@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\OptionGroups\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
@@ -35,6 +36,9 @@ class OptionGroupForm
                         ->helperText('Коди варіантів з інших груп, які не можна обрати разом із цим.')
                         ->columnSpan(3),
                     Toggle::make('is_active')->label('Доступний')->default(true)->inline(false),
+                    FileUpload::make('image')->label('Картинка (показується при виборі)')->image()
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(4096)
+                        ->disk('public')->directory('options')->columnSpan(4),
                 ])
                 ->columnSpanFull(),
         ]);
