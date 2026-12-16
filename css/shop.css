@@ -233,3 +233,7 @@ footer.f .ctl{display:flex;gap:8px;align-items:center}
 [data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);background:#222;color:#fff;font-size:13px;font-weight:500;line-height:1;padding:7px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s;z-index:16}
 [data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
 .sortdd[open] [data-tip]::after{display:none}
+
+#opts .fin{width:100%;max-width:260px;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:16px}
+#opts .fin:focus{outline:2px solid var(--acc);outline-offset:1px}
+#opts .fhint{display:block;color:var(--mut);font-size:13px;margin-top:6px}
