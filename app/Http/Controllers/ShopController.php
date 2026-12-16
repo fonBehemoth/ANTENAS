@@ -57,7 +57,7 @@ class ShopController extends Controller
         };
         $match = $q->get();
         if (! empty($f['freq'])) {
-            $match = $match->filter(fn ($p) => in_array((int) $f['freq'], array_map('intval', $p->frequencies ?? []), true))->values();
+            $match = $match->filter(fn ($p) => $p->acceptsFreq((int) $f['freq']))->values();
         }
         $matchIds = $match->pluck('id')->all();
         // Усі товари в DOM (фільтр працює миттєво в браузері), невідповідні приховані; порядок як у сортуванні.
@@ -66,7 +66,8 @@ class ShopController extends Controller
                 ->whereNotIn('id', $matchIds ?: [0])->orderBy('sort')->get()
         );
 
-        $freqs = $all->flatMap(fn ($p) => array_map('intval', $p->frequencies ?? []))->countBy()->sortKeys();
+        $freqs = $all->where('freq_any', false)->flatMap(fn ($p) => array_map('intval', $p->frequencies ?? []))->unique()->sort()
+            ->mapWithKeys(fn ($fr) => [$fr => $all->filter(fn ($p) => $p->acceptsFreq($fr))->count()]);
 
         return view('catalog', [
             'products' => $products,

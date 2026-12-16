@@ -14,7 +14,8 @@ $('#mf')?.addEventListener('click',()=>$('#filters').classList.toggle('open'));
 /* ---------- сторінка товару ---------- */
 const P=window.PRODUCT,O=window.OPTIONS||[];
 if(P){
- const st={f:P.freqs.includes(+new URLSearchParams(location.search).get('f'))?+new URLSearchParams(location.search).get('f'):P.freqs[0],o:{},q:1};
+ const okF=f=>P.any?(Number.isInteger(f)&&f>=P.fmin&&f<=P.fmax):P.freqs.includes(f);const qf=+new URLSearchParams(location.search).get('f');
+ const st={f:okF(qf)?qf:(P.any?null:P.freqs[0]),o:{},q:1};
  const qs=new URLSearchParams(location.search);
  for(const g of O){const want=qs.get(g.k);st.o[g.k]=(g.v.find(v=>v.c===want)||g.v.find(v=>v.def)||g.v[0]).c}
  const blocked=()=>{const sel=Object.values(st.o),x=new Set();for(const g of O)for(const v of g.v)if(sel.includes(v.c))(v.x||[]).forEach(c=>x.add(c));return x};
@@ -22,16 +23,16 @@ if(P){
  function draw(){
   for(let i=0;i<2;i++){const x=blocked();for(const g of O)if(x.has(st.o[g.k])){const a=g.v.find(v=>!x.has(v.c));if(a)st.o[g.k]=a.c}}
   const x=blocked();
-  $('#opts').innerHTML=(P.freqs.length>1?grp('Частота, МГц','__f',P.freqs.map(f=>[f,f,0]),st.f):'')+O.map(g=>grp(g.t,g.k,g.v.map(v=>[v.c,v.l,v.d,x.has(v.c)]),st.o[g.k])).join('');
+  $('#opts').innerHTML=(P.any?`<fieldset><legend>Частота, МГц</legend><input class="fin" type="number" name="__fa" inputmode="numeric" min="${P.fmin}" max="${P.fmax}" step="1" placeholder="від ${P.fmin} до ${P.fmax}" value="${st.f??''}"><small class="fhint" id="fhint">Виготовимо під будь-яку частоту від ${P.fmin} до ${P.fmax} МГц</small></fieldset>`:P.freqs.length>1?grp('Частота, МГц','__f',P.freqs.map(f=>[f,f,0]),st.f):'')+O.map(g=>grp(g.t,g.k,g.v.map(v=>[v.c,v.l,v.d,x.has(v.c)]),st.o[g.k])).join('');
   const vals=O.map(g=>g.v.find(v=>v.c===st.o[g.k]));
   st.price=P.price+vals.reduce((s,v)=>s+(v?.d||0),0);
   st.sku=('IL-'+P.slug+'-'+st.f+(vals.length?'-'+vals.map(v=>v.c).join('-'):'')).toUpperCase();
   st.label=vals.map((v,i)=>`${O[i].t}: ${v.l}`).join(', ');
   $('#price').textContent=fmt(st.price*st.q);$('#sku').textContent=st.sku;$('#qv').textContent=st.q;
-  const u=new URLSearchParams({f:st.f,...st.o});history.replaceState(null,'','?'+u+location.hash)}
- $('#opts').addEventListener('change',e=>{const n=e.target.name;if(n==='__f')st.f=+e.target.value;else st.o[n]=e.target.value;draw()});
+  const u=new URLSearchParams({...(st.f?{f:st.f}:{}),...st.o});history.replaceState(null,'','?'+u+location.hash)}
+ $('#opts').addEventListener('change',e=>{const n=e.target.name;if(n==='__fa'){const v=Math.round(+e.target.value);st.f=okF(v)?v:null;if(e.target.value!==''&&!st.f)toast(`Частота має бути від ${P.fmin} до ${P.fmax} МГц`)}else if(n==='__f')st.f=+e.target.value;else st.o[n]=e.target.value;draw()});
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);draw()};$('#qp').onclick=()=>{st.q=Math.min(50,st.q+1);draw()};
- $('#buy').onclick=()=>{const same=cart.find(c=>c.sku===st.sku);if(same)same.qty=Math.min(50,same.qty+st.q);else cart.push({product:P.id,slug:P.slug,freq:st.f,opts:{...st.o},qty:st.q,name:`${P.name}, ${st.f} МГц`,opt:st.label,sku:st.sku,price:st.price,img:P.img});save('il-cart',cart);badges();toast('Додано в кошик: '+P.name)};
+ $('#buy').onclick=()=>{if(!st.f){toast(`Вкажіть частоту від ${P.fmin} до ${P.fmax} МГц`);$('#opts input[name=__fa]')?.focus();return}const same=cart.find(c=>c.sku===st.sku);if(same)same.qty=Math.min(50,same.qty+st.q);else cart.push({product:P.id,slug:P.slug,freq:st.f,opts:{...st.o},qty:st.q,name:`${P.name}, ${st.f} МГц`,opt:st.label,sku:st.sku,price:st.price,img:P.img});save('il-cart',cart);badges();toast('Додано в кошик: '+P.name)};
  $$('.thumbs button').forEach(b=>b.onclick=()=>{$('#gmain').src=b.dataset.src;$$('.thumbs button').forEach(x=>x.setAttribute('aria-current',x===b))});
  const tab=t=>{$$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tabpanel').forEach(p=>p.hidden=p.dataset.p!==t)};
  $$('.tabbar button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -83,7 +84,7 @@ if(FF&&CG){
   let mn=FF.min.value===''?null:Math.max(pmin,+FF.min.value),mx=FF.max.value===''?null:Math.min(pmax,+FF.max.value);
   if(mn!==null&&mx!==null&&mn>mx)[mn,mx]=[mx,mn];
   let n=0;
-  for(const c of cards){const d=c.dataset,ok=(!types.length||types.includes(d.type))&&(!stock||d.stock==='1')&&(!fr||d.freqs.split(',').includes(fr))&&(mn===null||+d.price>=mn)&&(mx===null||+d.price<=mx);c.hidden=!ok;if(ok)n++}
+  for(const c of cards){const d=c.dataset,ok=(!types.length||types.includes(d.type))&&(!stock||d.stock==='1')&&(!fr||(d.fmin?(+fr>=+d.fmin&&+fr<=+d.fmax):d.freqs.split(',').includes(fr)))&&(mn===null||+d.price>=mn)&&(mx===null||+d.price<=mx);c.hidden=!ok;if(ok)n++}
   const cmp={cheap:(a,b)=>a.dataset.price-b.dataset.price,expensive:(a,b)=>b.dataset.price-a.dataset.price,name:(a,b)=>a.dataset.name.localeCompare(b.dataset.name,'uk'),popular:(a,b)=>a.dataset.sort-b.dataset.sort}[st.sort]||(()=>0);
   [...cards].sort(cmp).forEach(c=>CG.appendChild(c));
   CG.classList.toggle('list',st.view==='list');$('#cempty').hidden=n>0;

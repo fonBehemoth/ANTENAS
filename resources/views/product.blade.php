@@ -7,7 +7,7 @@
     'Кількість елементів' => $p->elements,
     'Підсилення' => $p->gain ? rtrim(rtrim(number_format($p->gain,1,'.',''),'0'),'.').' дБі' : null,
     'Ширина променя' => $p->beam,
-    'Частоти' => implode(', ', $p->frequencies ?? []).' МГц',
+    'Частоти' => $p->freq_any ? 'будь-яка від '.$p->freqBounds()[0].' до '.$p->freqBounds()[1].' МГц (виготовляємо під вашу частоту)' : implode(', ', $p->frequencies ?? []).' МГц',
   ]);
   foreach ($p->specs ?? [] as $row) { if (!empty($row['name'])) $specs[$row['name']] = $row['value'] ?? ''; }
 @endphp
@@ -80,6 +80,6 @@
 </div>
 @endsection
 @push('data')
-@php $pdata = ['id' => $p->id, 'slug' => $p->slug, 'name' => $p->name, 'price' => $p->base_price, 'freqs' => array_values(array_map('intval', $p->frequencies ?? [])), 'img' => $imgs[0] ?? null]; @endphp
+@php $pdata = ['id' => $p->id, 'slug' => $p->slug, 'name' => $p->name, 'price' => $p->base_price, 'freqs' => array_values(array_map('intval', $p->frequencies ?? [])), 'any' => (bool) $p->freq_any, 'fmin' => $p->freqBounds()[0], 'fmax' => $p->freqBounds()[1], 'img' => $imgs[0] ?? null]; @endphp
 <script>window.PRODUCT={{ \Illuminate\Support\Js::from($pdata) }};window.OPTIONS={{ \Illuminate\Support\Js::from($options) }};</script>
 @endpush

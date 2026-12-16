@@ -36,6 +36,14 @@ class ShopTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    public function test_any_frequency_within_bounds_for_made_to_order_antenna(): void
+    {
+        $id = \App\Models\Product::where('slug', 'shtyrova')->value('id');
+        $this->order([['product' => $id, 'freq' => 1240] + array_slice($this->item(), 2)])->assertOk();
+        $this->order([['product' => $id, 'freq' => 2400] + array_slice($this->item(), 2)])->assertStatus(422);
+        $this->get('/antenny?freq=1240')->assertOk()->assertSee('Штирьова всеспрямована');
+    }
+
     public function test_price_is_recalculated_on_server(): void
     {
         $this->order([$this->item() + ['price' => 1]])->assertOk()->assertJson(['number' => 'IL-00001']);

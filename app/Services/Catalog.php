@@ -28,6 +28,7 @@ class Catalog
             'd' => $p->description,
             'p' => $p->base_price,
             'f' => array_values(array_map('intval', $p->frequencies ?? [])),
+            'fa' => (bool) $p->freq_any,
         ])->all();
     }
 
@@ -55,7 +56,7 @@ class Catalog
     public function price(array $item): array
     {
         $product = Product::where('is_active', true)->find($item['product'] ?? 0);
-        if (! $product || ! in_array((int) ($item['freq'] ?? 0), array_map('intval', $product->frequencies ?? []), true)) {
+        if (! $product || ! $product->acceptsFreq((int) ($item['freq'] ?? 0))) {
             throw ValidationException::withMessages(['items' => 'Товар або частота більше недоступні. Оновіть сторінку.']);
         }
 

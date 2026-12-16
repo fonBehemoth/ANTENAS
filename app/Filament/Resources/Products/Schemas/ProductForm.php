@@ -54,7 +54,9 @@ class ProductForm
                 TagsInput::make('frequencies')->label('Частоти, МГц')->required()
                     ->placeholder('Введіть частоту й натисніть Enter')
                     ->nestedRecursiveRules(['integer', 'between:1,100000'])
+                    ->helperText('Якщо увімкнено «Будь-яка частота» — достатньо двох значень: мінімум і максимум.')
                     ->columnSpanFull(),
+                Toggle::make('freq_any')->label('Будь-яка частота в межах (покупець вводить свою)')->columnSpanFull(),
                 Repeater::make('specs')->label('Додаткові характеристики')->columns(2)->columnSpanFull()
                     ->schema([
                         TextInput::make('name')->label('Назва')->required()->maxLength(80),
