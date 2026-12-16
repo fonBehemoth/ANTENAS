@@ -237,3 +237,6 @@ footer.f .ctl{display:flex;gap:8px;align-items:center}
 #opts .fin{width:100%;max-width:260px;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:16px}
 #opts .fin:focus{outline:2px solid var(--acc);outline-offset:1px}
 #opts .fhint{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+#opts .optimg{margin:10px 0 0;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:340px}
+#opts .optimg img{width:96px;height:72px;object-fit:contain}
+#opts .optimg figcaption{font-size:14px;color:var(--mut)}
