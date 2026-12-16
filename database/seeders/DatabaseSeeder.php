@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
                 'gallery' => array_map($img, $extra), 'elements' => $el, 'gain' => $gain, 'beam' => $beam,
                 'base_price' => $price, 'frequencies' => $freqs, 'is_active' => true, 'in_stock' => true, 'is_featured' => true, 'sort' => $i,
                 'short_description' => $short,
-                'specs' => $type === 'yagi' ? [['name' => 'Поляризація', 'value' => 'Вертикальна або горизонтальна (залежно від кріплення, кріплення універсальне)'], ['name' => 'Хвильовий опір', 'value' => '50 Ом']] : [['name' => 'Хвильовий опір', 'value' => '50 Ом']],
+                'specs' => $type === 'yagi' ? [['name' => 'Поляризація', 'value' => 'Вертикальна або горизонтальна (залежно від кріплення, кріплення універсальне)'], ['name' => 'Хвильовий опір', 'value' => '50 Ом'], ['name' => 'КСХ', 'value' => 'до 1.1 на робочій частоті']] : [['name' => 'Хвильовий опір', 'value' => '50 Ом']],
                 'description' => "## {$name}\n\n{$short}\n\n**Текст-заглушка:** замініть опис в адмінці (Антени → редагувати).",
             ]);
         }
