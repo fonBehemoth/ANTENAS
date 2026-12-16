@@ -32,13 +32,13 @@ class Catalog
         ])->all();
     }
 
-    public function options(): array
+    public function options(?Product $product = null): array
     {
         return OptionGroup::with(['values' => fn ($q) => $q->where('is_active', true)])->orderBy('sort')->get()
             ->map(fn (OptionGroup $g) => [
                 'k' => $g->key,
                 't' => $g->title,
-                'v' => $g->values->map(fn ($v) => [
+                'v' => ($product ? $product->allowedValues($g) : $g->values)->map(fn ($v) => [
                     'c' => $v->code,
                     'l' => $v->label,
                     'd' => $v->price_delta,
@@ -64,10 +64,11 @@ class Catalog
         $codes = [];
         $labels = [];
         foreach (OptionGroup::with(['values' => fn ($q) => $q->where('is_active', true)])->orderBy('sort')->get() as $group) {
-            if ($group->values->isEmpty()) {
+            $allowed = $product->allowedValues($group);
+            if ($allowed->isEmpty()) {
                 continue;
             }
-            $value = $group->values->firstWhere('code', $item['opts'][$group->key] ?? null);
+            $value = $allowed->firstWhere('code', $item['opts'][$group->key] ?? null);
             if (! $value) {
                 throw ValidationException::withMessages(['items' => "Не обрано параметр «{$group->title}»."]);
             }

@@ -41,7 +41,8 @@ class DatabaseSeeder extends Seeder
             Product::updateOrCreate(['slug' => $slug], [
                 'name' => $name, 'type' => $type, 'image' => $img($main),
                 'gallery' => array_map($img, $extra), 'elements' => $el, 'gain' => $gain, 'beam' => $beam,
-                'base_price' => $price, 'frequencies' => $freqs, 'freq_any' => $slug === 'shtyrova', 'is_active' => true, 'in_stock' => true, 'is_featured' => true, 'sort' => $i,
+                'base_price' => $price, 'frequencies' => $freqs, 'freq_any' => $slug === 'shtyrova',
+                'option_rules' => $slug === 'shtyrova' ? ['cable' => ['316'], 'pigtail' => [], 'mount' => []] : null, 'is_active' => true, 'in_stock' => true, 'is_featured' => true, 'sort' => $i,
                 'short_description' => $short,
                 'specs' => $type === 'yagi' ? [['name' => 'Поляризація', 'value' => 'Вертикальна або горизонтальна (залежно від кріплення, кріплення універсальне)'], ['name' => 'Хвильовий опір', 'value' => '50 Ом'], ['name' => 'КСХ на робочій частоті', 'value' => 'до 1.1'], ['name' => 'КСХ у робочому діапазоні', 'value' => 'не вище 1.4']] : [['name' => 'Хвильовий опір', 'value' => '50 Ом']],
                 'description' => "## {$name}\n\n{$short}\n\n**Текст-заглушка:** замініть опис в адмінці (Антени → редагувати).",
@@ -49,8 +50,8 @@ class DatabaseSeeder extends Seeder
         }
 
         $groups = [
-            ['connector', 'Роз’єм', [['SMA', 'SMA', 0, [], true], ['RPS', 'RP-SMA', 0, ['316D'], false]]],
-            ['cable', 'Тип кабелю', [['316', 'RG316', 0, [], true], ['316D', 'RG316D (подвійний екран)', 120, ['RPS'], false]]],
+            ['connector', 'Роз’єм', [['SMA', 'SMA', 0, [], true], ['RPS', 'RP-SMA', 0, [], false]]],
+            ['cable', 'Тип кабелю', [['316', 'RG316', 0, [], true]]],
             ['pigtail', 'Довжина пігтейла', [['35', '35 см', 0, [], true], ['50', '50 см', 60, [], false], ['100', '100 см', 180, [], false]]],
             ['mount', 'Кріплення', [['K', 'На щоглу', 0, [], true], ['T', 'З регулюванням нахилу', 250, [], false], ['N', 'Без кріплення', -100, [], false]]],
         ];

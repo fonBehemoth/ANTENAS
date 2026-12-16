@@ -18,7 +18,7 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'slug', 'sku', 'type', 'image', 'gallery', 'elements', 'gain', 'beam',
-        'description', 'short_description', 'specs', 'base_price', 'old_price', 'frequencies', 'freq_any',
+        'description', 'short_description', 'specs', 'base_price', 'old_price', 'frequencies', 'freq_any', 'option_rules',
         'is_active', 'in_stock', 'is_featured', 'sort', 'meta_title', 'meta_description',
     ];
 
@@ -28,6 +28,7 @@ class Product extends Model
             'gallery' => 'array',
             'frequencies' => 'array',
             'freq_any' => 'boolean',
+            'option_rules' => 'array',
             'specs' => 'array',
             'is_active' => 'boolean',
             'in_stock' => 'boolean',
@@ -60,6 +61,25 @@ class Product extends Model
     public function galleryUrls(): array
     {
         return collect([$this->image, ...($this->gallery ?? [])])->filter()->map(fn ($p) => Storage::disk('public')->url($p))->values()->all();
+    }
+
+    /**
+     * Значення параметра, доступні для цього товару.
+     * Немає правила — усі; порожній список — параметр не показується.
+     */
+    public function allowedValues(OptionGroup $group): \Illuminate\Support\Collection
+    {
+        $rule = ($this->option_rules ?? [])[$group->key] ?? null;
+
+        return $rule === null ? $group->values : $group->values->whereIn('code', $rule)->values();
+    }
+
+    protected function optionRules(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::set(fn ($v) => $v === null ? null : json_encode(
+            collect(is_string($v) ? json_decode($v, true) : $v)->map(fn ($codes) => array_values(array_map('strval', (array) $codes)))->all(),
+            JSON_UNESCAPED_UNICODE
+        ));
     }
 
     /** Межі частот: [мін, макс]. */

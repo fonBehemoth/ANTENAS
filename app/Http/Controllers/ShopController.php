@@ -88,7 +88,7 @@ class ShopController extends Controller
         return view('product', [
             'p' => $product,
             'reviews' => $product->approvedReviews()->take(30)->get(),
-            'options' => $catalog->options(),
+            'options' => $catalog->options($product),
             'related' => Product::visible()->whereKeyNot($product->id)->orderByRaw('type = ? desc', [$product->type])->orderBy('sort')->take(4)->get(),
         ]);
     }

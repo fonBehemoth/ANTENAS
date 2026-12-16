@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Product;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Repeater;
@@ -47,6 +48,14 @@ class ProductForm
                     ->acceptedFileTypes(self::IMAGE_TYPES)->maxSize(4096)
                     ->disk('public')->directory('products'),
             ]),
+            Section::make('Параметри в конфігураторі')
+                ->description('Позначте, що доступно для цієї антени. Нічого не позначено — параметр не показується.')
+                ->columns(2)->collapsible()
+                ->components(fn () => \App\Models\OptionGroup::with('values')->orderBy('sort')->get()->map(
+                    fn ($g) => CheckboxList::make("option_rules.{$g->key}")->label($g->title)
+                        ->options($g->values->pluck('label', 'code')->all())
+                        ->default($g->values->pluck('code')->all())
+                )->all()),
             Section::make('Характеристики')->columns(3)->components([
                 TextInput::make('elements')->label('Елементів')->numeric()->minValue(1),
                 TextInput::make('gain')->label('Підсилення, дБі')->numeric(),

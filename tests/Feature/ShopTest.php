@@ -22,7 +22,7 @@ class ShopTest extends TestCase
 
     private function item(array $opts = [], int $freq = 2400): array
     {
-        return ['product' => 1, 'freq' => $freq, 'qty' => 2, 'opts' => $opts + ['connector' => 'SMA', 'cable' => '316D', 'pigtail' => '50', 'mount' => 'T']];
+        return ['product' => 1, 'freq' => $freq, 'qty' => 2, 'opts' => $opts + ['connector' => 'SMA', 'cable' => '316', 'pigtail' => '50', 'mount' => 'T']];
     }
 
     private function order(array $items): \Illuminate\Testing\TestResponse
@@ -47,13 +47,16 @@ class ShopTest extends TestCase
     public function test_price_is_recalculated_on_server(): void
     {
         $this->order([$this->item() + ['price' => 1]])->assertOk()->assertJson(['number' => 'IL-00001']);
-        // 1950 база + 120 RG316D + 60 пигтейл + 250 наклон = 2380 × 2
-        $this->assertSame(4760, Order::first()->total);
+        // 1950 база + 60 пигтейл + 250 наклон = 2260 × 2
+        $this->assertSame(4520, Order::first()->total);
     }
 
     public function test_incompatible_options_and_unknown_frequency_are_rejected(): void
     {
-        $this->order([$this->item(['connector' => 'RPS'])])->assertUnprocessable();
+        $this->order([$this->item(['cable' => '316D'])])->assertUnprocessable();
+        $dipole = \App\Models\Product::where('slug', 'shtyrova')->value('id');
+        $this->order([['product' => $dipole, 'freq' => 1240, 'qty' => 1, 'opts' => ['connector' => 'SMA', 'cable' => '316']]])->assertOk();
+        Order::query()->delete();
         $this->order([$this->item([], 9999)])->assertUnprocessable();
         $this->assertSame(0, Order::count());
     }
