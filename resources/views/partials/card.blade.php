@@ -1,4 +1,4 @@
-<article class="pc">
+<article class="pc" data-type="{{ $p->type }}" data-price="{{ (int) $p->base_price }}" data-stock="{{ $p->in_stock ? 1 : 0 }}" data-freqs="{{ implode(',', array_map('intval', $p->frequencies ?? [])) }}" data-name="{{ $p->name }}" data-sort="{{ (int) $p->sort }}"@if(isset($matchIds) && ! in_array($p->id, $matchIds)) hidden @endif>
   <button class="fav" type="button" data-fav="{{ $p->slug }}" aria-pressed="false" aria-label="Додати в обране">@include('partials.icon',['n'=>'heart'])</button>
   <a class="ph" href="{{ route('product', $p) }}">
     <span class="stock {{ $p->in_stock ? '' : 'no' }}">{{ $p->in_stock ? 'В наявності' : 'Під замовлення' }}</span>

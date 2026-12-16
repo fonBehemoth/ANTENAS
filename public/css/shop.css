@@ -66,9 +66,10 @@ section.s{padding:64px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
 .pc{position:relative;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s;overflow:hidden}
 .pc:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
-.pc .ph{display:block;aspect-ratio:4/5;background:linear-gradient(180deg,#fff,#F4F2EC);padding:18px;position:relative}
-.pc .ph img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;transition:transform .3s}
-.pc:hover .ph img{transform:scale(1.03)}
+.pc[hidden]{display:none}
+.pc .ph{display:block;aspect-ratio:4/5;background:linear-gradient(180deg,#fff,#F4F2EC);padding:18px;position:relative;overflow:hidden}
+.pc .ph img{position:absolute;top:52px;left:28px;width:calc(100% - 56px);height:calc(100% - 72px);object-fit:contain;transition:transform .35s ease;transform-origin:50% 75%}
+.pc:hover .ph img{transform:scale(1.14)}
 .pc .bd{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .pc .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
 .pc h3{font-size:17px;line-height:1.3}.pc h3 a{text-decoration:none}.pc h3 a:hover{color:var(--acc)}
@@ -88,6 +89,9 @@ section.s{padding:64px 0}
 .filters label{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:15px;cursor:pointer}.filters label small{color:var(--mut);margin-left:auto}
 .filters input[type=checkbox],.filters input[type=radio]{width:18px;height:18px;accent-color:var(--acc)}
 .range{display:flex;gap:8px;align-items:center}.range input{width:100%;font:15px Inter;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+.filters .sel{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+.filters .sel:focus{outline:2px solid var(--acc);outline-offset:1px}
+.js .filters .nojs{display:none}
 .filters .act{display:flex;gap:8px;margin-top:18px}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .bar .lbl{color:var(--mut);font-size:14px}

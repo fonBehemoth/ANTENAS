@@ -15,7 +15,6 @@
     @if($imgs->get(0))<img class="a1" src="{{ $imgs->get(0) }}" alt="">@endif
     @if($imgs->get(2))<img class="a3" src="{{ $imgs->get(2) }}" alt="">@endif
     <div class="tag t1">@include('partials.icon',['n'=>'gauge'])<div><b>КСХ ≤ 1.5</b>протокол у комплекті</div></div>
-    <div class="tag t2">@include('partials.icon',['n'=>'truck'])<div><b>1–2 дні</b>відправка Новою Поштою</div></div>
   </div>
 </div></section>
 

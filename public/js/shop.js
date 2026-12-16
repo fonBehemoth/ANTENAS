@@ -71,5 +71,37 @@ if(C&&$('#favs')){
   $('#favs').innerHTML=list.map(p=>`<article class="pc"><button class="fav" type="button" data-fav="${esc(p.slug)}" aria-pressed="true" aria-label="Прибрати з обраного"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><a class="ph" href="/antenny/${esc(p.slug)}">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:''}</a><div class="bd"><h3><a href="/antenny/${esc(p.slug)}">${esc(p.name)}</a></h3><div class="buy"><div class="price"><small>від</small>${fmt(p.p)}</div><a class="btn" href="/antenny/${esc(p.slug)}">Обрати</a></div></div></article>`).join('')};
  var renderFavs=window.renderFavs;renderFavs();
 }
+/* ---------- каталог: фільтри, сортування, вигляд без перезавантаження ---------- */
+const FF=$('#filters'),CG=$('#cgrid');
+if(FF&&CG){
+ document.documentElement.classList.add('js');
+ const pmin=+FF.dataset.min||0,pmax=+FF.dataset.max||0,cards=$$('.pc',CG);
+ const st={sort:FF.sort.value||'popular',view:FF.view.value||'grid'};
+ const clampIn=i=>{if(i.value==='')return;let v=Math.round(+i.value);if(!isFinite(v))v=pmin;i.value=Math.max(pmin,Math.min(pmax,v))};
+ function apply(push=true){
+  const types=$$('input[name="type[]"]:checked',FF).map(i=>i.value),stock=FF.stock.checked,fr=FF.freq.value;
+  let mn=FF.min.value===''?null:Math.max(pmin,+FF.min.value),mx=FF.max.value===''?null:Math.min(pmax,+FF.max.value);
+  if(mn!==null&&mx!==null&&mn>mx)[mn,mx]=[mx,mn];
+  let n=0;
+  for(const c of cards){const d=c.dataset,ok=(!types.length||types.includes(d.type))&&(!stock||d.stock==='1')&&(!fr||d.freqs.split(',').includes(fr))&&(mn===null||+d.price>=mn)&&(mx===null||+d.price<=mx);c.hidden=!ok;if(ok)n++}
+  const cmp={cheap:(a,b)=>a.dataset.price-b.dataset.price,expensive:(a,b)=>b.dataset.price-a.dataset.price,name:(a,b)=>a.dataset.name.localeCompare(b.dataset.name,'uk'),popular:(a,b)=>a.dataset.sort-b.dataset.sort}[st.sort]||(()=>0);
+  [...cards].sort(cmp).forEach(c=>CG.appendChild(c));
+  CG.classList.toggle('list',st.view==='list');$('#cempty').hidden=n>0;
+  $$('[data-sort-k]').forEach(a=>a.classList.toggle('on',a.dataset.sortK===st.sort));
+  $$('[data-view-k]').forEach(a=>a.classList.toggle('on',a.dataset.viewK===st.view));
+  FF.sort.value=st.sort;FF.view.value=st.view;
+  if(push){const u=new URLSearchParams();types.forEach(t=>u.append('type[]',t));if(mn!==null)u.set('min',mn);if(mx!==null)u.set('max',mx);if(stock)u.set('stock',1);if(fr)u.set('freq',fr);if(st.sort!=='popular')u.set('sort',st.sort);if(st.view!=='grid')u.set('view',st.view);
+   try{history.replaceState(null,'',location.pathname+(u.toString()?'?'+u:''))}catch(e){}}
+ }
+ FF.addEventListener('submit',e=>{e.preventDefault();apply()});
+ FF.addEventListener('change',e=>{if(e.target.type==='number')clampIn(e.target);apply()});
+ let ti;FF.addEventListener('input',e=>{if(e.target.type!=='number')return;clearTimeout(ti);ti=setTimeout(()=>apply(),500)});
+ $$('[data-sort-k]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();st.sort=a.dataset.sortK;apply()}));
+ $$('[data-view-k]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();st.view=a.dataset.viewK;apply()}));
+ $$('#freset,[data-reset]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$$('input[type=checkbox]',FF).forEach(i=>i.checked=false);FF.min.value='';FF.max.value='';FF.freq.value='';apply()}));
+ const qs=new URLSearchParams(location.search);
+ if([...qs.keys()].length){const t=qs.getAll('type[]');$$('input[name="type[]"]',FF).forEach(i=>i.checked=t.includes(i.value));if(qs.has('stock'))FF.stock.checked=true;if(qs.has('freq'))FF.freq.value=qs.get('freq');if(qs.has('min')){FF.min.value=qs.get('min');clampIn(FF.min)}if(qs.has('max')){FF.max.value=qs.get('max');clampIn(FF.max)}if(qs.get('sort'))st.sort=qs.get('sort');if(qs.get('view'))st.view=qs.get('view')}
+ apply(false);
+}
 badges();
 }

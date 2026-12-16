@@ -55,15 +55,22 @@ class ShopController extends Controller
             'name' => $q->orderBy('name'),
             default => $q->orderBy('sort'),
         };
-        $products = $q->get();
+        $match = $q->get();
         if (! empty($f['freq'])) {
-            $products = $products->filter(fn ($p) => in_array((int) $f['freq'], array_map('intval', $p->frequencies ?? []), true))->values();
+            $match = $match->filter(fn ($p) => in_array((int) $f['freq'], array_map('intval', $p->frequencies ?? []), true))->values();
         }
+        $matchIds = $match->pluck('id')->all();
+        // Усі товари в DOM (фільтр працює миттєво в браузері), невідповідні приховані; порядок як у сортуванні.
+        $products = $match->concat(
+            Product::visible()->withAvg('approvedReviews as rating', 'rating')->withCount('approvedReviews as reviews_n')
+                ->whereNotIn('id', $matchIds ?: [0])->orderBy('sort')->get()
+        );
 
         $freqs = $all->flatMap(fn ($p) => array_map('intval', $p->frequencies ?? []))->countBy()->sortKeys();
 
         return view('catalog', [
             'products' => $products,
+            'matchIds' => $matchIds,
             'f' => $f + ['sort' => 'popular', 'view' => 'grid'],
             'types' => $all->countBy('type'),
             'freqs' => $freqs,
