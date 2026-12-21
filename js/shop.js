@@ -4,10 +4,13 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>Number(n).toLocaleString('uk-UA').replace(/ /g,' ')+' грн';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const inv=(f,names)=>{$$('[aria-invalid]',f).forEach(i=>i.removeAttribute('aria-invalid'));let first=null;for(const n of names){const el=f.elements[n];if(el){el.setAttribute('aria-invalid','true');first??=el}}first?.focus();return names.length>0};
+const busy=(b,on)=>{b.disabled=on;b.setAttribute('aria-busy',on)};
+document.addEventListener('input',e=>{if(e.target.getAttribute?.('aria-invalid')&&String(e.target.value).trim())e.target.removeAttribute('aria-invalid')});
 let cart=load('il-cart',[]),favs=load('il-favs',[]);
 function badges(){const c=cart.reduce((s,i)=>s+i.qty,0);$('#cartN').textContent=c||'';$('#cartN').dataset.n=c;$('#favN').textContent=favs.length||'';$('#favN').dataset.n=favs.length;
  $$('[data-fav]').forEach(b=>b.setAttribute('aria-pressed',favs.includes(b.dataset.fav)))}
-let tt;function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
+let tt;function toast(t){$('#toastT').textContent=t;$('#toast a').hidden=!t.startsWith('Додано');$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),3500)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;e.preventDefault();const s=b.dataset.fav;favs=favs.includes(s)?favs.filter(x=>x!==s):[...favs,s];save('il-favs',favs);badges();if(window.FAVPAGE)window.renderFavs()});
 $('#mf')?.addEventListener('click',()=>$('#filters').classList.toggle('open'));
 
@@ -26,16 +29,17 @@ if(P){
   $('#opts').innerHTML=(P.any?`<fieldset><legend>Центральна частота, МГц</legend><input class="fin" type="number" name="__fa" inputmode="numeric" min="${P.fmin}" max="${P.fmax}" step="1" placeholder="від ${P.fmin} до ${P.fmax}" value="${st.f??''}"><small class="fhint" id="fhint">Виготовимо під будь-яку центральну частоту від ${P.fmin} до ${P.fmax} МГц</small></fieldset>`:P.freqs.length>1?grp('Частота, МГц','__f',P.freqs.map(f=>[f,f,0]),st.f):'')+O.map(g=>{const cur=g.v.find(v=>v.c===st.o[g.k]);return grp(g.t,g.k,g.v.map(v=>[v.c,v.l,v.d,x.has(v.c)]),st.o[g.k]).replace(/<\/fieldset>$/,cur&&cur.i?`<figure class="optimg"><img src="${esc(cur.i)}" alt="${esc(cur.l)}" loading="lazy"><figcaption>${esc(cur.l)}</figcaption></figure></fieldset>`:'</fieldset>')}).join('');
   const vals=O.map(g=>g.v.find(v=>v.c===st.o[g.k]));
   st.price=P.price+vals.reduce((s,v)=>s+(v?.d||0),0);
-  st.sku=('IL-'+P.slug+'-'+st.f+(vals.length?'-'+vals.map(v=>v.c).join('-'):'')).toUpperCase();
+  st.sku=('IL-'+P.slug+(st.f?'-'+st.f:'')+(vals.length?'-'+vals.map(v=>v.c).join('-'):'')).toUpperCase();
   st.label=vals.map((v,i)=>`${O[i].t}: ${v.l}`).join(', ');
   $('#price').textContent=fmt(st.price*st.q);$('#sku').textContent=st.sku;$('#qv').textContent=st.q;
   const u=new URLSearchParams({...(st.f?{f:st.f}:{}),...st.o});history.replaceState(null,'','?'+u+location.hash)}
  $('#opts').addEventListener('change',e=>{const n=e.target.name;if(n==='__fa'){const v=Math.round(+e.target.value);st.f=okF(v)?v:null;if(e.target.value!==''&&!st.f)toast(`Частота має бути від ${P.fmin} до ${P.fmax} МГц`)}else if(n==='__f')st.f=+e.target.value;else st.o[n]=e.target.value;draw()});
  $('#qm').onclick=()=>{st.q=Math.max(1,st.q-1);draw()};$('#qp').onclick=()=>{st.q=Math.min(50,st.q+1);draw()};
- $('#buy').onclick=()=>{if(!st.f){toast(`Вкажіть частоту від ${P.fmin} до ${P.fmax} МГц`);$('#opts input[name=__fa]')?.focus();return}const same=cart.find(c=>c.sku===st.sku);if(same)same.qty=Math.min(50,same.qty+st.q);else cart.push({product:P.id,slug:P.slug,freq:st.f,opts:{...st.o},qty:st.q,name:`${P.name}, ${st.f} МГц`,opt:st.label,sku:st.sku,price:st.price,img:P.img});save('il-cart',cart);badges();toast('Додано в кошик: '+P.name)};
+ $('#buy').onclick=()=>{if(!st.f){toast(`Вкажіть частоту від ${P.fmin} до ${P.fmax} МГц`);const fi=$('#opts input[name=__fa]');if(fi){fi.setAttribute('aria-invalid','true');fi.focus()}return}const same=cart.find(c=>c.sku===st.sku);if(same)same.qty=Math.min(50,same.qty+st.q);else cart.push({product:P.id,slug:P.slug,freq:st.f,opts:{...st.o},qty:st.q,name:`${P.name}, ${st.f} МГц`,opt:st.label,sku:st.sku,price:st.price,img:P.img});save('il-cart',cart);badges();toast('Додано в кошик: '+P.name)};
  $$('.thumbs button').forEach(b=>b.onclick=()=>{$('#gmain').src=b.dataset.src;$$('.thumbs button').forEach(x=>x.setAttribute('aria-current',x===b))});
- const tab=t=>{$$('.tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tabpanel').forEach(p=>p.hidden=p.dataset.p!==t)};
- $$('.tabbar button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+ const tab=t=>{$$('.tabbar button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===t);b.tabIndex=b.dataset.t===t?0:-1});$$('.tabpanel').forEach(p=>p.hidden=p.dataset.p!==t)};
+ $$('.tabbar button').forEach(b=>{b.onclick=()=>tab(b.dataset.t);b.tabIndex=b.getAttribute('aria-selected')==='true'?0:-1});
+ $('.tabbar')?.addEventListener('keydown',e=>{const bs=$$('.tabbar button'),i=bs.indexOf(document.activeElement);if(i<0)return;const j={ArrowRight:(i+1)%bs.length,ArrowLeft:(i-1+bs.length)%bs.length,Home:0,End:bs.length-1}[e.key];if(j===undefined)return;e.preventDefault();bs[j].focus();tab(bs[j].dataset.t)});
  $$('[data-tab=reviews]').forEach(a=>a.addEventListener('click',()=>tab('rev')));
  if(location.hash==='#reviews')tab('rev');
  draw();
@@ -53,15 +57,15 @@ if(C&&$('#items')){
   $('#sum').textContent=fmt(cart.reduce((s,c)=>s+c.price*c.qty,0))}
  $('#items').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),r=e.target.closest('[data-rm]');if(q){const c=cart[+q.dataset.q];c.qty=Math.max(1,Math.min(50,c.qty+ +q.dataset.d))}else if(r)cart.splice(+r.dataset.rm,1);else return;save('il-cart',cart);rc()});
  $('#ord').addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target));
-  for(const k of['name','phone','city','delivery_point'])if(!String(body[k]||'').trim()){$('#err').textContent='Заповніть ім’я, телефон, місто та відділення.';return}
-  body.items=cart.map(({product,freq,opts,qty})=>({product,freq,opts,qty}));$('#send').disabled=true;$('#err').textContent='';
+  if(inv(e.target,['name','phone','city','delivery_point'].filter(k=>!String(body[k]||'').trim()))){$('#err').textContent='Заповніть ім’я, телефон, місто та відділення.';return}
+  body.items=cart.map(({product,freq,opts,qty})=>({product,freq,opts,qty}));busy($('#send'),true);$('#err').textContent='';
   try{const r={ok:true,status:200,json:async()=>({number:'DEMO',message:'Демо-версія: замовлення не надіслано.'})};const j=await r.json().catch(()=>({}));
    if(r.ok){cart=[];save('il-cart',cart);badges();$('#cartg').hidden=true;$('#done').hidden=false;$('#doneT').textContent=`${j.message||''} Номер замовлення: ${j.number||''}`;scrollTo(0,0)}
    else if(r.status===429)$('#err').textContent='Забагато спроб. Зачекайте хвилину.';
    else if(r.status===419)$('#err').textContent='Сторінка застаріла. Оновіть її та спробуйте ще раз.';
    else $('#err').textContent=Object.values(j.errors||{}).flat()[0]||'Не вдалося надіслати замовлення.'}
   catch(_){$('#err').textContent='Немає зв’язку. Спробуйте ще раз.'}
-  $('#send').disabled=false});
+  busy($('#send'),false)});
  rc();
 }
 
@@ -108,15 +112,15 @@ if(FF&&CG){
 /* ---------- заявка на кастомну антену ---------- */
 const CF=$('#cform');
 if(CF)CF.addEventListener('submit',async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(CF));
- if(!String(body.name||'').trim()||!String(body.phone||'').trim()||String(body.task||'').trim().length<10){$('#cerr').textContent='Вкажіть ім’я, телефон і опишіть задачу (хоча б кілька слів).';return}
- $('#csend').disabled=true;$('#cerr').textContent='';
+ if(inv(CF,[...(!String(body.name||'').trim()?['name']:[]),...(!String(body.phone||'').trim()?['phone']:[]),...(String(body.task||'').trim().length<10?['task']:[])])){$('#cerr').textContent='Вкажіть ім’я, телефон і опишіть задачу (хоча б кілька слів).';return}
+ busy($('#csend'),true);$('#cerr').textContent='';
  try{const r={ok:true,status:200,json:async()=>({message:'Демо-версія: заявку не надіслано.'})};const j=await r.json().catch(()=>({}));
   if(r.ok){CF.hidden=true;$('#cdone').hidden=false;$('#cdoneT').textContent=j.message||'Дякуємо! Зв’яжемося з вами.'}
   else if(r.status===429)$('#cerr').textContent='Забагато спроб. Спробуйте пізніше.';
   else if(r.status===419)$('#cerr').textContent='Сторінка застаріла. Оновіть її та спробуйте ще раз.';
   else $('#cerr').textContent=Object.values(j.errors||{}).flat()[0]||'Не вдалося надіслати заявку.'}
  catch(_){$('#cerr').textContent='Немає зв’язку. Спробуйте ще раз.'}
- $('#csend').disabled=false});
+ busy($('#csend'),false)});
 const SG=$('#stage');if(SG&&'IntersectionObserver'in window){new IntersectionObserver(([e])=>SG.classList.toggle('paused',!e.isIntersecting)).observe(SG);document.addEventListener('visibilitychange',()=>SG.classList.toggle('paused',document.hidden))}
 badges();
 }
