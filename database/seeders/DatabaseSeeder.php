@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $name, 'type' => $type, 'image' => $img($main),
                 'gallery' => array_map($img, $extra), 'elements' => $el, 'gain' => $gain, 'beam' => $beam,
                 'base_price' => $price, 'frequencies' => $freqs, 'freq_any' => $type === 'omni' || $slug === 'yagi-7-aliuminii',
-                'option_rules' => $rules[$slug] ?? $rules[$type], 'is_active' => true, 'in_stock' => true, 'is_featured' => true, 'sort' => $i,
+                'option_rules' => $rules[$slug] ?? $rules[$type], 'is_active' => true, 'in_stock' => true, 'is_featured' => in_array($slug, ['yagi-4-kompakt', 'yagi-5-aliuminii', 'yagi-7-latun', 'yagi-9-aliuminii', 'lohoperiodychna', 'shtyrova', 'dypol-v-sma', 'shtyrova-z-protyvahamy'], true), 'sort' => $i,
                 'short_description' => $short,
                 'specs' => $type === 'yagi' ? [['name' => 'Поляризація', 'value' => 'Вертикальна або горизонтальна (залежно від кріплення, кріплення універсальне)'], ['name' => 'Хвильовий опір', 'value' => '50 Ом'], ['name' => 'КСХ на робочій частоті', 'value' => 'до 1.1'], ['name' => 'КСХ у робочому діапазоні', 'value' => 'не вище 1.4']] : [['name' => 'Хвильовий опір', 'value' => '50 Ом']],
                 'description' => "## {$name}\n\n{$short}\n\n**Текст-заглушка:** замініть опис в адмінці (Антени → редагувати).",

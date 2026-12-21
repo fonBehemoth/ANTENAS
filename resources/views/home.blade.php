@@ -13,7 +13,7 @@
     <div class="sweep"></div>
     <svg class="rings" viewBox="0 0 100 100"><g fill="none" stroke="#334E68"><circle cx="50" cy="50" r="47" stroke-opacity=".10" stroke-width=".25"/><circle class="spin" cx="50" cy="50" r="41" stroke-opacity=".16" stroke-width=".35" stroke-dasharray=".6 2.2"/><circle class="spin rev" cx="50" cy="50" r="34" stroke-opacity=".10" stroke-width=".25" stroke-dasharray="8 3 1 3"/><circle cx="50" cy="50" r="26" stroke-opacity=".07" stroke-width=".25"/><path d="M3 50h94M50 3v94" stroke-opacity=".06" stroke-width=".2"/></g></svg>
     <div class="nums">@foreach(['433 МГц','2.4 ГГц','13.4 дБі','КСХ 1.1','868 МГц','5.8 ГГц','35°','1.2 ГГц'] as $i => $n)<span style="--i:{{ $i }}">{{ $n }}</span>@endforeach</div>
-    @php $orb = $imgs->take(4); @endphp
+    @php $orb = $featured->where('type', 'yagi')->map(fn($p)=>$p->imageUrl())->filter()->take(4)->values(); if ($orb->isEmpty()) $orb = $imgs->take(4); @endphp
     <div class="orbit" style="--n:{{ max(1, $orb->count()) }}">@foreach($orb as $i => $src)<img src="{{ $src }}" alt="" style="--k:{{ $i }}" @if($i > 0) loading="lazy" @endif>@endforeach</div>
   </div>
 </div></section>

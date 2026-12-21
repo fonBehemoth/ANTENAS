@@ -14,7 +14,7 @@
       <label>Коментар<textarea name="comment" rows="2" maxlength="1000"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="tot"><span>Разом</span><span id="sum">0 грн</span></div>
-      <p class="err" id="err"></p>
+      <p class="err" id="err" role="alert"></p>
       <button class="btn lg block" type="submit" id="send">Підтвердити замовлення</button>
       <p style="font-size:13px;color:var(--mut)">Після підтвердження ми зателефонуємо та надішлемо посилання на оплату карткою.</p>
     </form>

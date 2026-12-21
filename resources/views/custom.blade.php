@@ -17,7 +17,7 @@
         </div>
         <label>Опишіть задачу<textarea name="task" rows="5" required maxlength="2000" placeholder="Обладнання, дальність, умови встановлення, габарити, кількість"></textarea></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <p class="err" id="cerr"></p>
+        <p class="err" id="cerr" role="alert"></p>
         <button class="btn lg" id="csend" type="submit">@include('partials.icon',['n'=>'send'])Надіслати заявку</button>
       </form>
       <div class="cdone" id="cdone" hidden>@include('partials.icon',['n'=>'check'])<p id="cdoneT"></p></div>
