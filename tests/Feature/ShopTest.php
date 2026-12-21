@@ -22,7 +22,7 @@ class ShopTest extends TestCase
 
     private function item(array $opts = [], int $freq = 2400): array
     {
-        return ['product' => 1, 'freq' => $freq, 'qty' => 2, 'opts' => $opts + ['connector' => 'SMA', 'cable' => '316', 'pigtail' => '50', 'mount' => 'T']];
+        return ['product' => \App\Models\Product::where('slug', 'yagi-10-latun')->value('id'), 'freq' => $freq, 'qty' => 2, 'opts' => $opts + ['connector' => 'SMA', 'cable' => '316', 'pigtail' => '50', 'mount' => 'T']];
     }
 
     private function order(array $items): \Illuminate\Testing\TestResponse
@@ -79,7 +79,7 @@ class ShopTest extends TestCase
 
         // Після відкриття ЄС: ціна в EUR із полів товару, товар без EUR-ціни не продається.
         config(['shop.enabled_regions' => ['UA', 'EU']]);
-        \App\Models\Product::find(1)->update(['prices' => ['EUR' => 70]]);
+        \App\Models\Product::where('slug', 'yagi-10-latun')->update(['prices' => ['EUR' => 70]]);
         $this->postJson('/order', ['name' => 'J', 'phone' => '+48501112233', 'city' => 'Warszawa', 'delivery_point' => 'x', 'country' => 'PL', 'items' => [$this->item()]])->assertOk();
         $o = Order::latest('id')->first();
         $this->assertSame(['EUR', 'PL', 140, 'manual'], [$o->currency, $o->country, $o->total, $o->payment_provider]);
